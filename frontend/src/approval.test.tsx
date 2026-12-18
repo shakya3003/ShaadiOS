@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import App from './App'
-import { plan, repaired } from './testPlans'
+import { freshPlan, plan, repaired } from './testPlans'
 
 const reply = (body: unknown, status = 200) => ({
   ok: status === 200, status, json: async () => body,
@@ -47,7 +47,7 @@ function editZone(zone: string) {
 function checkOriginal() {
   expect(button(/^Table W1 · warm · 10 of 10/)).toBeTruthy()
   expect(screen.getByLabelText('Plan overview').textContent).toContain('Approved v1')
-  expect(screen.getByText('Warmth met').textContent).toContain('17 / 17')
+  expect(within(screen.getByLabelText('Plan overview')).getByText('Warmth met').textContent).toContain('17 / 17')
 }
 
 it('ignores a valid delayed plan after a second edit even if the transport ignores cancellation', async () => {
@@ -96,4 +96,89 @@ it('retains the chart through rate limits, retry and review until explicit appro
   expect(button(/^Table W1 · cold/)).toBeTruthy()
   fireEvent.change(screen.getByLabelText('Find a guest'),{target:{value:'Asha'}})
   expect(button('Asha · Table W2')).toBeTruthy()
+})
+
+async function review() {
+  const fetch = await approvedHall()
+  editZone('cold')
+  fetch.mockResolvedValueOnce(reply(repaired()))
+  click('Preview repair')
+  await screen.findByText('Review repair')
+  return fetch
+}
+
+it('compares the same event without hints and approves the repair alone', async () => {
+  const fetch = await review()
+  const fresh = freshPlan()
+  // Swapping two unrestrained guests affects the fresh count, regardless of the API's zero.
+  Object.assign(fresh.assignments, { maya:'N2', anil:'N1' })
+  fetch.mockResolvedValueOnce(reply(fresh))
+  expect(document.querySelectorAll('[data-affected]')).toHaveLength(2)
+  expect(screen.getByText(/Lost warmth/).textContent).toContain('9')
+  expect(screen.getByText('Table W1 · cold · 10 / 10')).toBeTruthy()
+  click('Compare fresh plan')
+  await screen.findByText(/Repair moves 2 fewer guests/)
+  const repairBody = JSON.parse(fetch.mock.calls[2][1].body)
+  delete repairBody.prior_plan_id
+  delete repairBody.previous_assignments
+  expect(JSON.parse(fetch.mock.calls[3][1].body)).toEqual(repairBody)
+  expect(screen.getByRole('row', {name: /Moves/}).textContent).toBe('Moves—46')
+  checkOriginal()
+  click('Approve repair')
+  expect(screen.queryByLabelText('Review repair')).toBeNull()
+  fireEvent.change(screen.getByLabelText('Find a guest'), {target:{value:'Maya'}})
+  expect(button('Maya · Table N1')).toBeTruthy()
+})
+
+it('keeps a verified repair after a comparison timeout, rejects a bad reply and reports a tie on retry', async () => {
+  const fetch = await review()
+  fetch.mockResolvedValueOnce(reply({ status:'UNKNOWN', input_revision:2 }))
+    .mockResolvedValueOnce(reply(repaired())).mockResolvedValueOnce(reply(freshPlan()))
+  click('Compare fresh plan')
+  expect((await screen.findByRole('alert')).textContent).toContain('Time ran out')
+  expect((button('Approve repair') as HTMLButtonElement).disabled).toBe(false)
+  expect(screen.queryByText('Fresh')).toBeNull()
+  click('Retry comparison')
+  expect((await screen.findByRole('alert')).textContent).toContain('failed verification')
+  click('Retry comparison')
+  await screen.findByText(/Both plans move 4 guests/)
+  checkOriginal()
+  click('Discard changes')
+  expect(screen.queryByLabelText('Review repair')).toBeNull()
+  checkOriginal()
+})
+
+it('drops a comparison released after discard even if the transport ignores cancellation', async () => {
+  const fetch = await review()
+  let release!: (value: ReturnType<typeof reply>) => void
+  fetch.mockReturnValueOnce(new Promise(resolve => { release = resolve }))
+  click('Compare fresh plan')
+  expect((button('Approve repair') as HTMLButtonElement).disabled).toBe(true)
+  expect((button('Comparing…') as HTMLButtonElement).disabled).toBe(true)
+  click('Discard changes')
+  expect(fetch.mock.calls[3][1].signal.aborted).toBe(true)
+  await act(async () => release(reply(freshPlan())))
+  checkOriginal()
+  expect(screen.queryByText('Approve repair')).toBeNull()
+  expect(screen.queryByText('Fresh')).toBeNull()
+})
+
+it('reports a comparison loss without calling a feasible repair optimal', async () => {
+  const fetch = await approvedHall()
+  editZone('cold')
+  const draft = repaired()
+  draft.status = 'FEASIBLE'
+  Object.assign(draft.assignments, { maya:'N2', anil:'N1' })
+  draft.metrics = { ...draft.metrics, move_count:6, unchanged_count:34, affected_tables:['W1','W2','N1','N2'] }
+  draft.moved_guests.push(
+    { guest_id:'maya', old_table_id:'N1', new_table_id:'N2' },
+    { guest_id:'anil', old_table_id:'N2', new_table_id:'N1' },
+  )
+  fetch.mockResolvedValueOnce(reply(draft)).mockResolvedValueOnce(reply(freshPlan()))
+  click('Preview repair')
+  await screen.findByText('Compare fresh plan')
+  click('Compare fresh plan')
+  await screen.findByText(/Repair moves 2 more guests/)
+  expect(screen.getByRole('row', {name:/Solver status/}).textContent).toBe('Solver statusOptimalFeasibleOptimal')
+  checkOriginal()
 })

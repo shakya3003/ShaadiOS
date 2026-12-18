@@ -12,10 +12,11 @@ interface Props {
   event: SeatingEvent
   plan?: Plan
   selected?: string
+  affected?: Set<string>
   onSelect: (id: string | undefined) => void
 }
 
-export function Room({ event, plan, selected, onSelect }: Props) {
+export function Room({ event, plan, selected, onSelect, affected }: Props) {
   const [query, setQuery] = useState('')
   const [view, setView] = useState<'floor' | 'list'>('floor')
   const needle = query.trim().toLowerCase()
@@ -42,6 +43,7 @@ export function Room({ event, plan, selected, onSelect }: Props) {
     return <button key={table.id} type="button" ref={active ? activeTable : undefined}
       aria-label={'Table ' + table.id + ' · ' + (table.available ? table.zone : 'closed') + ' · ' + rows.length + ' of ' + table.capacity + ' seats · ' + accessible}
       aria-pressed={active}
+      data-affected={affected?.has(table.id) || undefined}
       className={['table-place', table.available ? table.zone : 'closed', active ? 'chosen' : '', match ? 'found' : '', needle && !match ? 'muted-seat' : ''].join(' ')}
       onClick={() => onSelect(active ? undefined : table.id)}>
       <span className={count ? 'round-table' : 'round-table summary-table'}>
@@ -64,6 +66,7 @@ export function Room({ event, plan, selected, onSelect }: Props) {
         <Climate zone={table.zone} />
         {table.accessible_slots > 0 && <span className="access" title={accessible}><Accessibility size={15} />{plan && used + '/'}{table.accessible_slots}</span>}
       </span>
+      {affected?.has(table.id) && <span className="move-tag">Moves in draft</span>}
     </button>
   }
 

@@ -11,6 +11,7 @@ interface Ticket {
   id: number
   revision: number
   base?: string
+  compareTo?: string
 }
 
 export interface Workspace {
@@ -19,6 +20,7 @@ export interface Workspace {
   edited: boolean
   approved?: Snapshot
   draft?: Result
+  fresh?: Result
   pending?: Ticket
   error?: { message: string; requestId?: string }
 }
@@ -44,12 +46,16 @@ export function requestData({ event, approved }: Workspace): RequestData {
   } : event
 }
 
-export function ticketFor(state: Workspace, id: number): Ticket {
-  return { id, revision: state.event.input_revision, base: state.approved?.plan.plan_id }
+export function ticketFor(state: Workspace, id: number, compare = false): Ticket {
+  return {
+    id, revision: state.event.input_revision, base: state.approved?.plan.plan_id,
+    compareTo: compare ? state.draft?.plan.plan_id : undefined,
+  }
 }
 
 function matches(state: Workspace, ticket: Ticket) {
   return ticket.revision === state.event.input_revision && ticket.base === state.approved?.plan.plan_id
+    && (!ticket.compareTo || (state.approved && ticket.compareTo === state.draft?.plan.plan_id))
 }
 
 export function canApprove(state: Workspace) {
@@ -66,14 +72,18 @@ export function reduce(state: Workspace, action: Action): Workspace {
       return { index, approved, edited: true, event: { ...action.event, input_revision: revision } }
     case 'begin':
       if (pending || !matches(state, action.ticket) || (approved && !state.edited)) return state
-      return { ...state, draft: undefined, error: undefined, pending: action.ticket }
+      if (draft && !action.ticket.compareTo) return state
+      return { ...state, fresh: undefined, error: undefined, pending: action.ticket }
     case 'solved':
     case 'failed':
-      if (pending?.id !== action.ticket.id || !matches(state, action.ticket)) return state
+      if (pending?.id !== action.ticket.id || pending.compareTo !== action.ticket.compareTo
+        || !matches(state, action.ticket)) return state
       if (action.type === 'failed') return { ...state, pending: undefined, error: action.error }
-      if (!validPlan(requestData(state), action.result.plan)) {
+      if (!validPlan(pending.compareTo ? event : requestData(state), action.result.plan)
+          || (pending.compareTo && [pending.compareTo, pending.base].includes(action.result.plan.plan_id))) {
         return { ...state, pending: undefined, error: { message: 'The result failed verification. Try again.' } }
       }
+      if (pending.compareTo) return { ...state, pending: undefined, fresh: action.result }
       return { ...state, pending: undefined, draft: action.result }
     case 'approve':
       if (!draft || draft.plan.plan_id !== action.id || !canApprove(state)) return state

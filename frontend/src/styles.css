@@ -262,3 +262,39 @@ nav button[aria-current], nav button:hover { background: #f7e9e6; color: var(--c
   .title-row .actions .secondary { flex-grow: 1; }
   .changed-dot { display: none; }
 }
+
+.repair { padding: 24px; margin-bottom: 24px; overflow-wrap: anywhere; }
+.review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; margin-bottom: 14px; }
+.review-grid > div { min-width: 0; }
+.review-count { margin: 11px 0 3px; color: var(--color-wine); font-weight: 650; }
+.move-rows, .preview-tables { max-height: 270px; overflow-y: auto; font-size: 14px; }
+.move-rows { margin-top: 12px; }
+.move-rows > *, .preview-tables > * { padding-block: 8px; border-top: 1px solid var(--line); }
+.move-rows .row > span:not(.grow), .move-rows strong { max-width: 26%; }
+.move-rows svg, .move-rows strong { color: var(--color-wine); }
+.repair table { width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+.repair :is(th, td) { border-bottom: 1px solid var(--line); padding: 6px; }
+.repair th:first-child { text-align: left; padding-left: 0; }
+.repair tbody th { color: var(--quiet); font-weight: 500; }
+.repair tr > :nth-child(3) { color: var(--green); background: #eef5ed; font-weight: 650; }
+.compare-action, .comparison-result { margin-top: 14px; }
+.compare-action { display: flex; align-items: center; gap: 12px; }
+.compare-action button { flex: none; color: var(--color-wine); }
+.comparison-result { color: var(--green); font-size: 14px; font-weight: 600; }
+.repair details { border-top: 1px solid var(--line); padding-block: 12px; }
+.repair summary { cursor: pointer; color: var(--color-wine); font-weight: 650; font-size: 14px; }
+.preview-tables { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.table-place[data-affected] { position: relative; outline: 1.5px dashed #b56265; }
+.move-tag { position: absolute; top: -10px; padding: 3px 8px; background: #f9e5df; color: var(--color-wine); border-radius: 8px; font-size: 11px; }
+@media (max-width: 1000px) {
+  .compare-action { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 800px) {
+  .review-grid { grid-template-columns: 1fr; gap: 18px; }
+  .repair { padding: 16px; }
+  .preview-tables { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .repair table { font-size: 12px; }
+  .repair :is(th, td) { padding: 7px 4px; }
+}

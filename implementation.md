@@ -6,7 +6,7 @@
 
 The [organizer’s brief](https://www.wemakedevs.org/aws/winter) already suggests wedding seating and late RSVPs. Our contribution is to **explain why a repair needs a certain number of moves**, show the comfort trade-off and give the organizer a short list to act on. The heater failure is a manual zone edit. It uses the AWS solver, approval flow and table grid already in the PRD.
 
-Use the [PRD](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md) for scope, [context.md](context.md) for the handoff and [README.md](README.md) for setup. **Days 1 and 2 are complete.** The [hosted planner](https://main.dd6uwc3os1fif.amplifyapp.com) generates and approves plans, keeps the approved chart through edits and rejects late responses. Sydney also verified the eight-guest closure, the 40-guest heater swap and one feasible 400-guest solve. See [measurements](README.md#first-scale-checks). Acceptance counts below are targets unless marked verified.
+Use the [PRD](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md) for scope, [context.md](context.md) for the handoff and [README.md](README.md) for setup. **Days 1 and 2 are complete. Day 3 is in progress.** The [hosted planner](https://main.dd6uwc3os1fif.amplifyapp.com) generates and approves plans, keeps the approved chart through edits and rejects late responses. Sydney also verified the eight-guest closure, the 40-guest heater swap and one feasible 400-guest solve. See [measurements](README.md#first-scale-checks). Acceptance counts below are targets unless marked verified.
 
 | Day | Finish line |
 | --- | --- |
@@ -79,7 +79,7 @@ A and E need accessible seating. B must sit in the warm zone with A. C and G mus
 
 **Sat 19 Dec · 11 h · Finish repair and freeze P0**
 
-- [ ] **2 h** — Preview late RSVPs, cancellations, closure and zone edits against one approved copy. Diff affected tables, guest moves and preference changes. Support discard and approval. Run a separate fresh comparison without overwriting the draft.
+- [x] **2 h** — Preview late RSVPs, cancellations, closure and zone edits against one approved copy. Diff affected tables, guest moves and preference changes. Support discard and approval. Run a separate fresh comparison without overwriting the draft. **Verified locally, 18 Dec.** Chrome showed four repair moves and 26 fresh moves on one heater run. A closure combined with one arrival and one cancellation produced nine moves and 30 unchanged. Discard restored version 2. [Review](frontend/src/components/RepairReview.tsx).
 - [ ] **1 h** — Reuse the diff for the [heater explanation](context.md#explaining-a-repair) and approved usher list. Test the full case and the spare-seat counterexample. Offer the heater shortcut if time permits.
 - [ ] **1.5 h** — Persist editable inputs and approved data. Restore on refresh, clear on reset and export approved CSV. Check commas, quotes, newlines and [formula-like cells](https://owasp.org/www-community/attacks/CSV_Injection).
 - [ ] **3 h** — Extend the seeded lists into [benchmark scenarios](#benchmarks) and run them locally and on AWS. Tune only the slowest observed step. Choose the largest reliable example for recording.

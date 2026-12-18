@@ -5,10 +5,12 @@ import { ApiStatus } from './components/ApiStatus'
 import Guests from './components/Guests'
 import Modal from './components/Modal'
 import { Overview } from './components/Overview'
+import { RepairReview } from './components/RepairReview'
 import { Room } from './components/Room'
 import Rules from './components/Rules'
 import Venue from './components/Venue'
-import { confirmed, openSeats, seconds, type SeatingEvent } from './domain'
+import { changes } from './changes'
+import { confirmed, openSeats, type SeatingEvent } from './domain'
 import { samples } from './samples'
 import { canApprove, initialWorkspace, reduce, requestData, ticketFor } from './workspace'
 
@@ -17,7 +19,7 @@ export default function App() {
   const [selected, setSelected] = useState<string>()
   const [replacement, setReplacement] = useState<number>()
   const [state, dispatch] = useReducer(reduce, 0, initialWorkspace)
-  const { index, event, approved, draft, edited, pending, error } = state
+  const { index, event, approved, draft, fresh, edited, pending, error } = state
   const busy = !!pending
   const current = useRef<AbortController | null>(null)
   const requestNumber = useRef(0)
@@ -41,15 +43,15 @@ export default function App() {
     setPage('Seating plan')
   }
 
-  async function generate() {
-    if (current.current || busy) return
-    const ticket = ticketFor(state, ++requestNumber.current)
+  async function generate(compare = false) {
+    if (current.current || busy || (compare && (!approved || !draft))) return
+    const ticket = ticketFor(state, ++requestNumber.current, compare)
     const controller = new AbortController()
     current.current = controller
     setSelected(undefined)
-    dispatch({type:'begin', ticket})
+    dispatch({ type: 'begin', ticket })
     try {
-      const result = await optimize(requestData(state), controller.signal)
+      const result = await optimize(compare ? event : requestData(state), controller.signal)
       dispatch({ type: 'solved', ticket, result })
     } catch (e) {
       if (!controller.signal.aborted) dispatch({ type: 'failed', ticket, error: e as PlanError })
@@ -65,6 +67,10 @@ export default function App() {
 
   const chart = approved?.event ?? event
   const visible = approved ?? draft
+  const diff = approved && draft && changes(
+    { event: approved.event, assignments: approved.plan.assignments },
+    { event, assignments: draft.plan.assignments },
+  )
   const ready = confirmed(event).length > 0 && event.tables.length > 0
   return <>
     <header className="mast"><div className="page row">
@@ -115,23 +121,25 @@ export default function App() {
               setSelected(undefined)
               dispatch({ type: 'approve', id: draft.plan.plan_id })
             }}><Check />{approved ? 'Approve repair' : 'Approve plan'}</button>
-              : (!approved || edited) && <button className="primary" disabled={busy || !ready} onClick={generate}>
+              : (!approved || edited) && <button className="primary" disabled={busy || !ready} onClick={() => generate()}>
                 {busy ? <><LoaderCircle className="animate-spin" />Finding seats…</>
                   : <><Sparkles />{error ? 'Try again' : approved ? 'Preview repair' : 'Generate plan'}</>}
               </button>}
           </div>
         </div>
         {!ready && <p className="warning">Add confirmed guests and at least one table to generate a plan.</p>}
-        {error && <div className="warning" role="alert"><AlertCircle /><span>{error.message}
+        {error && <div className="warning" role="alert"><AlertCircle /><span>
+          {draft && 'Fresh comparison unavailable. Your repair is still ready. '}{error.message}
           {error.requestId && <small>Request {error.requestId}</small>}</span></div>}
-        {busy && <p role="status" className="progress-note">Checking guest needs and seating rules. This may take up to 30 seconds.</p>}
-        {approved && edited && <div className="progress-note">
-          {draft ? <strong>{draft.plan.status === 'OPTIMAL' ? 'Optimal' : 'Feasible'} repair · {draft.plan.metrics.move_count} move · {draft.plan.metrics.unchanged_count} stay · {draft.plan.validation.hard_violations} hard violations · {seconds(draft.elapsed)}. </strong>
-            : <strong>Changes pending · {confirmed(event).length} confirmed for {openSeats(event)} seats. </strong>}
+        {busy && !draft && <p role="status" className="progress-note">Checking guest needs and seating rules. This may take up to 30 seconds.</p>}
+        {approved && edited && !draft && <div className="progress-note">
+          <strong>Changes pending · {confirmed(event).length} confirmed for {openSeats(event)} seats. </strong>
           The chart shows approved version {approved.version} until you approve a new plan.
         </div>}
+        {approved && draft && diff && <RepairReview approved={approved} event={event} draft={draft} diff={diff}
+          fresh={fresh} busy={busy} retry={!!error} compare={() => generate(true)} />}
         <div className="planner">
-          <Room key={index} event={chart} plan={visible?.plan} selected={selected} onSelect={setSelected} />
+          <Room key={index} event={chart} plan={visible?.plan} selected={selected} onSelect={setSelected} affected={diff?.affected} />
           <Overview event={chart} result={visible} version={approved?.version} selected={selected} onClose={() => setSelected(undefined)} />
         </div>
       </>}

@@ -36,3 +36,11 @@ export function repaired(): Plan {
     },
   }
 }
+
+export function freshPlan(): Plan {
+  const result = repaired()
+  return {
+    ...result, request_id: 'fresh-request', plan_id: 'fresh-2', prior_plan_id: null, moved_guests: [],
+    metrics: { ...result.metrics, move_count: 0, unchanged_count: 0, affected_tables: [] },
+  }
+}

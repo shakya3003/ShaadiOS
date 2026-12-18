@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 18 December 2026 · Days 1 and 2 verified · Next is Day 3 repair review**
+**Handoff · 18 December 2026 · Day 3 repair comparison verified locally · Next is the heater explanation and usher list**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -56,7 +56,11 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Day 2 verification** — `make check` passed 56 backend tests, five hosting tests, 39 frontend tests, TypeScript and Vite. Amplify job 2 published the [planner](https://main.dd6uwc3os1fif.amplifyapp.com) and the exact-origin CORS preflight passed. Signed-out Chrome on local and hosted builds approved 40 guests, found Asha by name and changed only her table’s zone. A second edit invalidated a deliberately delayed valid repair. The approved chart and 17/17 warmth stayed visible. Discard restored the warm table. A current repair moved four guests, kept 36 seated and gave 8/17 warmth after approval. Desktop and 390 px width checks passed. All three [hosted request IDs](README.md#approval-check) matched CloudWatch with only ID, HTTP status and duration. The in-app browser connection was unavailable, so verification used isolated Chrome.
 
-**Limits and next task** — The current planner holds the event in memory. Refresh clears the working session. Day 3 begins with [the repair review and a separate fresh comparison](implementation.md#day-3). Reuse the existing approval, discard and request checks. Show arrivals, cancellations, moves, affected tables and preference changes against the same approved snapshot. Persistence, usher handoff and export remain later tasks.
+**Day 3 · Repair review and fresh comparison** — [Change detection](frontend/src/changes.ts) counts returning guests by ID and separates arrivals and cancellations. [The review](frontend/src/components/RepairReview.tsx) shows table changes, the proposed roster and preferences using each plan’s zones. [Requests](frontend/src/workspace.ts) tie a separate fresh response to the active repair and revision. Only a verified repair can replace the approved chart. The fresh request includes neither assignment history nor a plan ID. Its move count is computed from the same approved seating.
+
+**Local checks** — 46 frontend tests, TypeScript and Vite passed, including a fresh win, a tie, a loss, timeout, stale discard and a guest losing warmth without moving. Signed-out Chrome with the local solver verified four repair moves versus 26 fresh moves, both with 8/17 warmth and zero violations, and retained the approved chart until explicit approval. Desktop, 390 px and 320 px checks passed. Closing N1 after adding a spare table, cancelling one occupant and adding a new guest produced nine moves, 30 unchanged, one arrival and one cancellation. Discard restored version 2.
+
+**Limits and next task** — Day 3 continues with the full-room heater explanation and the approved usher list. The local changes await release testing and publishing. The hosted planner is still on Day 2. Refresh clears the current event until local persistence is implemented.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 
