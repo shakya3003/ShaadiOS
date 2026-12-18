@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 18 December 2026 · Day 3 repair comparison verified locally · Next is the heater explanation and usher list**
+**Handoff · 18 December 2026 · Day 3 heater explanation and usher list verified locally · Next is save and export**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -60,7 +60,11 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Local checks** — 46 frontend tests, TypeScript and Vite passed, including a fresh win, a tie, a loss, timeout, stale discard and a guest losing warmth without moving. Signed-out Chrome with the local solver verified four repair moves versus 26 fresh moves, both with 8/17 warmth and zero violations, and retained the approved chart until explicit approval. Desktop, 390 px and 320 px checks passed. Closing N1 after adding a spare table, cancelling one occupant and adding a new guest produced nine moves, 30 unchanged, one arrival and one cancellation. Discard restored version 2.
 
-**Limits and next task** — Day 3 continues with the full-room heater explanation and the approved usher list. The local changes await release testing and publishing. The hosted planner is still on Day 2. Refresh clears the current event until local persistence is implemented.
+**Day 3 · Explain the swap and hand it to ushers** — [Heater failed](frontend/src/components/Overview.tsx) changes only the zone of an open warm table in the approved chart. [The bound](frontend/src/heater.ts) checks the old plan and full occupancy, rules out unrelated edits and counts distinct companions through active required pairs. [The review](frontend/src/components/RepairReview.tsx) compares that minimum with the measured moves. [Approval](frontend/src/workspace.ts) blocks any count below the bound. The [usher list](frontend/src/components/UsherList.tsx) replaces the planner while open. It groups approved aliases and destinations by departure table.
+
+**Local checks** — 51 frontend tests, TypeScript and Vite passed. [Heater cases](frontend/src/heater.test.ts) include cycles, inactive pairs, spare capacity, unrelated edits and corrupted plans. Chrome confirmed a four-move minimum in the full case and three moves with no bound after cancelling a guest on the other warm table. Approved v2 yielded two departure groups on desktop and mobile. [The UI tests](frontend/src/approval.test.tsx) confirmed that an unapproved rename, a failed solve and a comparison leave the usher list intact. A zero-move approval hides it.
+
+**Limits and next task** — Implement browser persistence, confirmed reset and CSV export of approved data. Local Day 3 features await deployment. Refresh still clears the event.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 

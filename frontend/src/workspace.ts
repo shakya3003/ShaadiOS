@@ -1,5 +1,6 @@
 import { type RequestData, type Result, type SeatingEvent, validPlan } from './domain'
 import { sample } from './samples'
+import { heaterBound } from './heater'
 
 export type Snapshot = Result & {
   event: SeatingEvent
@@ -59,7 +60,9 @@ function matches(state: Workspace, ticket: Ticket) {
 }
 
 export function canApprove(state: Workspace) {
-  return !!state.draft && !state.pending && validPlan(requestData(state), state.draft.plan)
+  if (!state.draft || state.pending || !validPlan(requestData(state), state.draft.plan)) return false
+  const bound = state.approved && heaterBound(state.approved, state.event)
+  return !bound || state.draft.plan.metrics.move_count >= bound.minimum
 }
 
 export function reduce(state: Workspace, action: Action): Workspace {
@@ -84,6 +87,10 @@ export function reduce(state: Workspace, action: Action): Workspace {
         return { ...state, pending: undefined, error: { message: 'The result failed verification. Try again.' } }
       }
       if (pending.compareTo) return { ...state, pending: undefined, fresh: action.result }
+      const bound = approved && heaterBound(approved, event)
+      if (bound && action.result.plan.metrics.move_count < bound.minimum) {
+        return { ...state, pending: undefined, error: { message: 'The move count is below the minimum for a full room. Check the tables and rules before retrying.' } }
+      }
       return { ...state, pending: undefined, draft: action.result }
     case 'approve':
       if (!draft || draft.plan.plan_id !== action.id || !canApprove(state)) return state

@@ -2,6 +2,7 @@ import { ArrowRight, GitCompareArrows, LoaderCircle } from 'lucide-react'
 import { changes, type Changes } from '../changes'
 import { occupants, seconds, type Guest, type Result, type SeatingEvent } from '../domain'
 import type { Snapshot } from '../workspace'
+import { heaterBound } from '../heater'
 
 interface Props {
   approved: Snapshot
@@ -27,6 +28,7 @@ function comparison(moves: number, other: number) {
 export function RepairReview({ approved, event, draft, diff, fresh, busy, retry, compare }: Props) {
   const { moved, stayed, arrivals, cancellations, affected, lost, gained, missed } = diff
   const proposed = occupants(event, draft.plan.assignments)
+  const bound = heaterBound(approved, event)
   const other = fresh && changes(
     { event: approved.event, assignments: approved.plan.assignments },
     { event, assignments: fresh.plan.assignments },
@@ -46,6 +48,13 @@ export function RepairReview({ approved, event, draft, diff, fresh, busy, retry,
         <div className="row spread"><h2>Review repair</h2><span className="phase">Draft</span></div>
         <p className="review-count">{moved.length} move · {stayed} stay · {draft.plan.validation.hard_violations} hard violations</p>
         <p className="small">Affected tables · {affected.size ? [...affected].sort().join(', ') : 'No moves'}</p>
+        {bound && <section className="heater-proof" aria-label="Minimum moves">
+          <strong>At least {bound.minimum} moves · {moved.length === bound.minimum ? 'Minimum reached' : moved.length + ' proposed'}</strong>
+          <p>{people(bound.required)} must leave {bound.table} to stay warm.
+            {!!bound.companions.length && ' ' + people(bound.companions) + ' must go with them.'}
+            {' '}Every open table is full, so {bound.minimum / 2} other {bound.minimum === 2
+              ? 'guest must fill the empty seat' : 'guests must fill the empty seats'}.</p>
+        </section>}
         <div className="move-rows">
           {moved.map(({ guest, from, to }) => <div className="row" key={guest.id}>
             <span className="grow">{guest.display_name}<small className="muted"> · {guest.id}</small></span>

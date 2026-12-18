@@ -272,6 +272,12 @@ nav button[aria-current], nav button:hover { background: #f7e9e6; color: var(--c
 .move-rows > *, .preview-tables > * { padding-block: 8px; border-top: 1px solid var(--line); }
 .move-rows .row > span:not(.grow), .move-rows strong { max-width: 26%; }
 .move-rows svg, .move-rows strong { color: var(--color-wine); }
+.heater-proof { padding: 12px 14px; margin-top: 12px; background: #fcf1df; color: #643b1f; border-radius: 10px; font-size: 14px; }
+.heater-proof p { margin-top: 4px; }
+.usher { max-width: 960px; }
+.usher .venue-grid { align-items: start; overflow-wrap: anywhere; }
+.usher .roster-row { font-size: 17px; padding-block: 18px; }
+.usher strong { color: var(--green); }
 .repair table { width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
 .repair :is(th, td) { border-bottom: 1px solid var(--line); padding: 6px; }
 .repair th:first-child { text-align: left; padding-left: 0; }

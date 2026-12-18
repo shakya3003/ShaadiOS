@@ -8,10 +8,11 @@ interface Props {
   result?: Result
   version?: number
   selected?: string
+  failHeater?: () => void
   onClose: () => void
 }
 
-export function Overview({ event, result, version, selected, onClose }: Props) {
+export function Overview({ event, result, version, selected, onClose, failHeater }: Props) {
   const guests = confirmed(event)
   const table = event.tables.find(t => t.id === selected)
   const plan = result?.plan
@@ -28,6 +29,10 @@ export function Overview({ event, result, version, selected, onClose }: Props) {
     <div className="row spread"><h2>Table {table.id}</h2><button className="icon" aria-label="Close table details" onClick={onClose}><X /></button></div>
     <div className="row mt-4"><Climate zone={table.zone} />{table.available ? rows.length + ' of ' + table.capacity + ' seated' : 'Closed'}</div>
     <p className="row muted mt-2"><Accessibility />{rows.filter(g => g.requires_accessible).length} of {table.accessible_slots} accessible slots in use</p>
+    {failHeater && <div className="mt-4">
+      <button className="secondary" onClick={failHeater}>Heater failed</button>
+      <p className="small mt-2">Change {table.id} to cold and keep all seats open.</p>
+    </div>}
     <div className="mt-5 table-guests">
       {rows.map(g => <div className="roster-row" key={g.id}>
         <span className="avatar">{[...g.display_name][0]}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { AlertCircle, Armchair, Check, ChevronDown, Flower2, LayoutGrid, LoaderCircle, Sparkles, UsersRound } from 'lucide-react'
+import { AlertCircle, Armchair, Check, ChevronDown, ClipboardList, Flower2, LayoutGrid, LoaderCircle, Sparkles, UsersRound } from 'lucide-react'
 import { optimize, type PlanError } from './api/client'
 import { ApiStatus } from './components/ApiStatus'
 import Guests from './components/Guests'
@@ -9,6 +9,7 @@ import { RepairReview } from './components/RepairReview'
 import { Room } from './components/Room'
 import Rules from './components/Rules'
 import Venue from './components/Venue'
+import UsherList from './components/UsherList'
 import { changes } from './changes'
 import { confirmed, openSeats, type SeatingEvent } from './domain'
 import { samples } from './samples'
@@ -17,6 +18,7 @@ import { canApprove, initialWorkspace, reduce, requestData, ticketFor } from './
 export default function App() {
   const [page, setPage] = useState('Seating plan')
   const [selected, setSelected] = useState<string>()
+  const [usher, setUsher] = useState(false)
   const [replacement, setReplacement] = useState<number>()
   const [state, dispatch] = useReducer(reduce, 0, initialWorkspace)
   const { index, event, approved, draft, fresh, edited, pending, error } = state
@@ -72,6 +74,10 @@ export default function App() {
     { event, assignments: draft.plan.assignments },
   )
   const ready = confirmed(event).length > 0 && event.tables.length > 0
+  const warmTable = approved && event.tables.find(t => t.id === selected && t.zone === 'warm' && t.available)
+  if (usher && approved?.plan.moved_guests.length) {
+    return <UsherList approved={approved} close={() => setUsher(false)} />
+  }
   return <>
     <header className="mast"><div className="page row">
       <div className="brand"><img src="/marigold.svg" width="38" height="38" alt="" />ShaadiOS</div>
@@ -114,6 +120,9 @@ export default function App() {
             </div>
           </div>
           <div className="actions">
+            {!!approved?.plan.moved_guests.length && <button className="secondary" onClick={() => setUsher(true)}>
+              <ClipboardList />Usher list
+            </button>}
             {(draft || (approved && edited)) && <button className="secondary" onClick={discard}>
               {approved ? 'Discard changes' : 'Discard draft'}
             </button>}
@@ -140,7 +149,10 @@ export default function App() {
           fresh={fresh} busy={busy} retry={!!error} compare={() => generate(true)} />}
         <div className="planner">
           <Room key={index} event={chart} plan={visible?.plan} selected={selected} onSelect={setSelected} affected={diff?.affected} />
-          <Overview event={chart} result={visible} version={approved?.version} selected={selected} onClose={() => setSelected(undefined)} />
+          <Overview event={chart} result={visible} version={approved?.version} selected={selected}
+            onClose={() => setSelected(undefined)} failHeater={warmTable ? () => change({
+              ...event, tables: event.tables.map(t => t.id === warmTable.id ? { ...t, zone: 'cold' } : t),
+            }) : undefined} />
         </div>
       </>}
     </main>
