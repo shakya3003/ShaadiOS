@@ -7,6 +7,7 @@ import { initialPlan, plan } from './testPlans'
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   vi.unstubAllGlobals()
 })
 

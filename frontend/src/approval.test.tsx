@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import App from './App'
+import { storageKey } from './storage'
 import { freshPlan, plan, repaired } from './testPlans'
 
 const reply = (body: unknown, status = 200) => ({
@@ -17,6 +18,8 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
+  localStorage.clear()
   vi.unstubAllGlobals()
 })
 
@@ -258,4 +261,50 @@ it('never forwards draft aliases to ushers and hides the list after a zero-move 
   click('Approve repair')
   expect(screen.getByLabelText('Plan overview').textContent).toContain('Approved v3')
   expect(screen.queryByText('Usher list')).toBeNull()
+})
+
+it('restores edits and the original chart after a refresh, then clears only the event on confirmed reset', async () => {
+  const fetch = await review()
+  expect(button('Export v1 CSV')).toBeTruthy()
+  cleanup()
+  fetch.mockResolvedValueOnce(reply({status:'ok'}))
+  render(<App />)
+  await screen.findByText('API connected')
+  checkOriginal()
+  expect(screen.queryByText('Approve repair')).toBeNull()
+  expect(button('Preview repair')).toBeTruthy()
+  click('Venue')
+  click('Edit table W1')
+  expect((screen.getByLabelText('Table zone') as HTMLSelectElement).value).toBe('cold')
+  click('Cancel')
+  localStorage.setItem('other', 'keep')
+  click('Reset event')
+  click('Keep event')
+  expect(localStorage.getItem(storageKey)).toBeTruthy()
+  click('Reset event')
+  click('Clear event')
+  expect(localStorage.getItem(storageKey)).toBeNull()
+  expect(localStorage.getItem('other')).toBe('keep')
+  expect(button('Generate plan')).toBeTruthy()
+  expect(screen.queryByText('Export v1 CSV')).toBeNull()
+})
+
+it('warns on an unsuccessful save and retains the prior approval and export', async () => {
+  await approvedHall()
+  const original = localStorage.getItem(storageKey)
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full') })
+  click('Heater failed')
+  expect((await screen.findByRole('alert')).textContent).toContain('Could not save')
+  checkOriginal()
+  expect(localStorage.getItem(storageKey)).toBe(original)
+  expect(button('Export v1 CSV')).toBeTruthy()
+})
+
+it('keeps an older tab from overwriting an event changed elsewhere', async () => {
+  await approvedHall()
+  localStorage.removeItem(storageKey)
+  click('Heater failed')
+  expect((await screen.findByRole('alert')).textContent).toContain('Another tab')
+  expect(localStorage.getItem(storageKey)).toBeNull()
+  checkOriginal()
 })

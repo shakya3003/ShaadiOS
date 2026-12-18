@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, Armchair, Check, ChevronDown, ClipboardList, Flower2, LayoutGrid, LoaderCircle, Sparkles, UsersRound } from 'lucide-react'
 import { optimize, type PlanError } from './api/client'
 import { ApiStatus } from './components/ApiStatus'
@@ -11,21 +11,27 @@ import Rules from './components/Rules'
 import Venue from './components/Venue'
 import UsherList from './components/UsherList'
 import { changes } from './changes'
+import { downloadCsv } from './csv'
+import { useStoredWorkspace } from './useStoredWorkspace'
 import { confirmed, openSeats, type SeatingEvent } from './domain'
 import { samples } from './samples'
-import { canApprove, initialWorkspace, reduce, requestData, ticketFor } from './workspace'
+import { canApprove, requestData, ticketFor } from './workspace'
 
 export default function App() {
   const [page, setPage] = useState('Seating plan')
   const [selected, setSelected] = useState<string>()
   const [usher, setUsher] = useState(false)
   const [replacement, setReplacement] = useState<number>()
-  const [state, dispatch] = useReducer(reduce, 0, initialWorkspace)
+  const [resetOpen, setResetOpen] = useState(false)
+  const [resetNumber, setResetNumber] = useState(0)
+  const [exportFailed, setExportFailed] = useState(false)
+  const { state, dispatch, warning, reset } = useStoredWorkspace()
   const { index, event, approved, draft, fresh, edited, pending, error } = state
   const busy = !!pending
   const current = useRef<AbortController | null>(null)
   const requestNumber = useRef(0)
   useEffect(() => () => current.current?.abort(), [])
+  useEffect(() => setExportFailed(false), [approved])
 
   function cancelRequest() {
     current.current?.abort()
@@ -101,6 +107,8 @@ export default function App() {
       </label>
     </div></header>
     <main className="page">
+      {warning && <p role="alert" className="warning mt-5">{warning}</p>}
+      {exportFailed && <p role="alert" className="warning mt-5">Could not export the approved plan. Check your browser’s download settings and try again.</p>}
       {page !== 'Seating plan' && approved && <div className="edit-note">
         <span>{edited ? 'Unapproved edits' : 'Approved version ' + approved.version} · Changes stay separate from the approved chart.</span>
         <button className="link" onClick={() => setPage('Seating plan')}>Return to plan</button>
@@ -120,6 +128,10 @@ export default function App() {
             </div>
           </div>
           <div className="actions">
+            {approved && <button className="secondary" onClick={() => {
+              try { downloadCsv(approved); setExportFailed(false) }
+              catch { setExportFailed(true) }
+            }}>Export v{approved.version} CSV</button>}
             {!!approved?.plan.moved_guests.length && <button className="secondary" onClick={() => setUsher(true)}>
               <ClipboardList />Usher list
             </button>}
@@ -148,7 +160,7 @@ export default function App() {
         {approved && draft && diff && <RepairReview approved={approved} event={event} draft={draft} diff={diff}
           fresh={fresh} busy={busy} retry={!!error} compare={() => generate(true)} />}
         <div className="planner">
-          <Room key={index} event={chart} plan={visible?.plan} selected={selected} onSelect={setSelected} affected={diff?.affected} />
+          <Room key={index + '-' + resetNumber} event={chart} plan={visible?.plan} selected={selected} onSelect={setSelected} affected={diff?.affected} />
           <Overview event={chart} result={visible} version={approved?.version} selected={selected}
             onClose={() => setSelected(undefined)} failHeater={warmTable ? () => change({
               ...event, tables: event.tables.map(t => t.id === warmTable.id ? { ...t, zone: 'cold' } : t),
@@ -161,6 +173,22 @@ export default function App() {
       <div className="actions mt-5"><button className="secondary" onClick={() => setReplacement(undefined)}>Keep event</button>
         <button className="primary" onClick={() => load(replacement)}>Load sample</button></div>
     </Modal>}
-    <footer className="page">Sample wedding · Use synthetic names only</footer>
+    {resetOpen && <Modal title="Reset this event?" close={() => setResetOpen(false)}>
+      <p>This clears the saved event, edits and approved seating in this browser and opens the Winter reception sample.</p>
+      <div className="actions mt-5">
+        <button className="secondary" onClick={() => setResetOpen(false)}>Keep event</button>
+        <button className="primary" onClick={() => {
+          setResetOpen(false)
+          if (!reset()) return
+          cancelRequest()
+          setPage('Seating plan')
+          setResetNumber(n => n + 1)
+        }}>Clear event</button>
+      </div>
+    </Modal>}
+    <footer className="page">
+      <span>{warning ? 'Check browser storage' : edited || approved || index !== 0 ? 'Saved in this browser' : 'Sample wedding'} · Use synthetic names only</span>
+      <button className="link" onClick={() => setResetOpen(true)}>Reset event</button>
+    </footer>
   </>
 }

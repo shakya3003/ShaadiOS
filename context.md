@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 18 December 2026 · Day 3 heater explanation and usher list verified locally · Next is save and export**
+**Handoff · 18 December 2026 · Day 3 save, restore and export verified locally · Next is paired benchmarking**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -64,7 +64,11 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Local checks** — 51 frontend tests, TypeScript and Vite passed. [Heater cases](frontend/src/heater.test.ts) include cycles, inactive pairs, spare capacity, unrelated edits and corrupted plans. Chrome confirmed a four-move minimum in the full case and three moves with no bound after cancelling a guest on the other warm table. Approved v2 yielded two departure groups on desktop and mobile. [The UI tests](frontend/src/approval.test.tsx) confirmed that an unapproved rename, a failed solve and a comparison leave the usher list intact. A zero-move approval hides it.
 
-**Limits and next task** — Implement browser persistence, confirmed reset and CSV export of approved data. Local Day 3 features await deployment. Refresh still clears the event.
+**Day 3 · Local saves, reset and approved CSV** — [The browser store](frontend/src/storage.ts) checks saved data and restores only editable inputs and the verified approved snapshot, including its prior assignments for rechecking move rows. [The save hook](frontend/src/useStoredWorkspace.ts) warns on storage failure or a change from another tab. Reset removes only this app’s record and returns to the unapproved sample. [CSV export](frontend/src/csv.ts) checks the snapshot again, selects only its confirmed guests and exports four columns. It doubles embedded quotes, quotes all text and prefixes formula-like text with an apostrophe.
+
+**Local checks** — 73 frontend tests, TypeScript and Vite passed. Cases include quoted names, line breaks, full-width formula prefixes, corrupt saves, blocked storage and stale tabs. Chrome downloaded the exact 40 approved rows while a rename draft was open. Refresh restored approved version 2, the unchanged usher list and editable rename. It cleared the draft. Cancelling reset kept the event and confirmed reset survived another reload.
+
+**Limits and next task** — Run the Day 3 benchmark scenarios with paired repair and fresh requests on the same updated inputs. Publish and test the new UI in the following release task. The currently hosted Day 2 build still loses the event on refresh. Saves are per browser and origin. Use one tab and synthetic aliases.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 

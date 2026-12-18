@@ -1,8 +1,32 @@
-import type { Guest } from './domain'
+import { confirmed, type Guest } from './domain'
+import { validSnapshot } from './storage'
+import type { Snapshot } from './workspace'
 
 type Row = { line: number; cells: string[] }
 type Parsed = { guests: Guest[]; errors: string[] }
 export const guestHeader = 'guest_id,display_name,group_id,status,requires_accessible,prefers_warm'
+
+// Keep separators and quotes inside one field. Mark formula-like values as text.
+function csvText(value: string) {
+  const prefix = /^(?:[\t\r\n]|[\s\p{Cf}\p{Cc}]*[=+@\-＝＋＠－])/u.test(value) ? "'" : ''
+  return '"' + prefix + value.replaceAll('"', '""') + '"'
+}
+
+export function approvedCsv(approved: Snapshot) {
+  if (!validSnapshot(approved)) throw new Error('The approved seating could not be verified.')
+  const rows = confirmed(approved.event).map(g =>
+    [csvText(g.id), csvText(g.display_name), csvText(approved.plan.assignments[g.id]), approved.version].join(','))
+  return ['guest_id,display_name,table_id,plan_version', ...rows, ''].join('\r\n')
+}
+
+export function downloadCsv(approved: Snapshot) {
+  const data = new Blob([approvedCsv(approved)], { type: 'text/csv;charset=utf-8' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(data)
+  link.download = 'shaadios-v' + approved.version + '.csv'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
 
 // Count physical lines, including line breaks inside quoted fields.
 function readRows(source: string): Row[] {
