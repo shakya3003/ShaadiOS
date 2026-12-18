@@ -1,0 +1,28 @@
+{
+  "input_revision": 1,
+  "guests": [
+    { "id": "A", "display_name": "Asha", "status": "confirmed", "requires_accessible": true },
+    { "id": "B", "display_name": "Bhavna", "status": "confirmed" },
+    { "id": "C", "display_name": "Chirag", "status": "confirmed" },
+    { "id": "D", "display_name": "Dev", "status": "confirmed", "prefers_warm": true },
+    { "id": "E", "display_name": "Esha", "status": "confirmed", "requires_accessible": true },
+    { "id": "F", "display_name": "Farah", "status": "confirmed" },
+    { "id": "G", "display_name": "Gita", "status": "confirmed", "group_id": "family-1" },
+    { "id": "H", "display_name": "Hari", "status": "confirmed", "group_id": "family-1", "prefers_warm": true }
+  ],
+  "tables": [
+    { "id": "W", "capacity": 4, "accessible_slots": 1, "zone": "warm", "available": true },
+    { "id": "N", "capacity": 4, "accessible_slots": 1, "zone": "neutral", "available": true },
+    { "id": "K", "capacity": 4, "accessible_slots": 0, "zone": "cold", "available": true }
+  ],
+  "rules": [
+    { "id": "r1", "type": "together", "guest_ids": ["A", "B"] },
+    { "id": "r2", "type": "allowed_zone", "guest_ids": ["B"], "zone": "warm" },
+    { "id": "r3", "type": "separate", "guest_ids": ["C", "G"] }
+  ],
+  "prior_plan_id": "sample-v1",
+  "previous_assignments": {
+    "A": "W", "B": "W", "C": "W", "D": "W",
+    "E": "N", "F": "N", "G": "K", "H": "K"
+  }
+}

@@ -1,0 +1,10 @@
+# Restrict the Lambda build context to the backend runtime.
+**
+!backend/
+backend/**
+!backend/requirements.txt
+!backend/__init__.py
+!backend/handler.py
+!backend/models.py
+!backend/solver.py
+!backend/validator.py

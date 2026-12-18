@@ -1,0 +1,139 @@
+# ShaadiOS
+
+ShaadiOS helps an organizer seat guests at a winter wedding and review who needs to move when plans change.
+
+**AWS API live in Sydney** · [Check service health](https://a9wo68xts7.execute-api.ap-southeast-2.amazonaws.com/health) or see the [verified results](#aws-deployment). `POST /optimize` generates, repairs and independently verifies seating plans. The React preview still shows a fixed, synthetic eight-guest plan with search and a local health check.
+
+## Run locally
+
+Use Python 3.12, Node 24, npm and Make. From the project root on a fresh checkout, run
+
+```sh
+make setup
+make dev
+```
+
+Open [the seating preview](http://127.0.0.1:5177/) and search for `Hari` to find table K. The frontend proxies `/api` to the [loopback API](http://127.0.0.1:8000/health). Stop both servers with Ctrl+C. Local development needs no AWS credentials.
+
+If frontend dependencies are already installed, use `make setup-python` to finish the Python setup. It installs the pinned packages in `.venv`, checks dependencies, parses the sample with Pydantic and solves a one-variable CP-SAT test.
+
+| Command | Purpose |
+| --- | --- |
+| `make dev` | Start Python on port 8000 and Vite on 5177. |
+| `make test` | Run standard-library Python tests and Vitest component tests. |
+| `make build` | Type-check the frontend and build `frontend/dist/`. |
+| `make check` | Run tests and build. Run `make setup-python` separately to verify native solver dependencies. |
+| `make cloudshell` | Create `shaadios-aws.zip` from an explicit list of runtime, deployment and synthetic fixture files. Requires `zip`. No AWS calls. |
+
+## Project layout
+
+| Location | Contents |
+| --- | --- |
+| [frontend/src](frontend/src/) | React, TypeScript and Tailwind preview, API client and component tests. |
+| [backend](backend/) | Lambda handler, local server, typed requests and results, independent validation and CP-SAT generation and repair. |
+| [backend/tests](backend/tests/) | Route, log privacy, coverage, cancellation and closure checks. |
+| [fixtures/eight-guests.json](fixtures/eight-guests.json) | Shared sample request and its previous table assignments. Keep this data synthetic. |
+| [infra](infra/README.md) | Lambda Dockerfile, SAM template, budget setup, deployment script and live API checks. |
+| [context.md](context.md) · [implementation.md](implementation.md) · [PRD](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md) | Handoff, schedule and product requirements. |
+
+## API boundary
+
+`GET /health` returns the service status and request ID. To exercise the solver while `make dev` is running, send the [sample request](fixtures/eight-guests.json) from the repository root in a second terminal.
+
+```sh
+curl --silent --show-error --header 'Content-Type: application/json' --data-binary @fixtures/eight-guests.json http://127.0.0.1:8000/optimize
+```
+
+The sample includes a valid approved plan, so all eight guests can stay put. Omit `previous_assignments` and `prior_plan_id` for a fresh solve. For a repair, keep both fields, update the inputs and increment `input_revision`.
+
+Every HTTP 200 optimization response includes `status`, `input_revision`, `solver_ms`, handler `duration_ms` and `request_id`. The handler logs only the request ID, HTTP status and duration.
+
+| Outcome | What the caller receives |
+| --- | --- |
+| 200 `OPTIMAL` or `FEASIBLE` | A new `plan_id`, `prior_plan_id` (null if omitted), `assignments`, `validation.hard_violations` of zero, `metrics` and `moved_guests`. Only `OPTIMAL` proves the best score. |
+| 200 `INFEASIBLE` | A message and no plan. A capacity shortage also reports missing seats and accessible slots in `shortages` and skips the search. |
+| 200 `UNKNOWN` | No plan or proof before the deadline. Keep the approved seating and retry. |
+| 422 | An error and a zero-based field path such as `tables.0.capacity`. Limits are 512 KiB decoded, 400 confirmed guests, 50 tables and 1,000 pair rules. |
+| 500 | A generic error with no plan or internal diagnostics if verification fails or an unexpected error occurs. |
+
+The search has a 15-second limit. The handler shortens it when needed to reserve one second of [remaining Lambda time](https://docs.aws.amazon.com/lambda/latest/dg/python-context.html) for verification and response handling. If [API Gateway throttling](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-throttling.html) returns 429, wait before retrying.
+
+The browser defaults to the local proxy. To test a remote API, put its public base URL in `frontend/.env.local` using [the example](frontend/.env.example), then run `cd frontend && npm run dev:web`. Never put secrets in browser configuration.
+
+## Solve the sample locally
+
+Run this from the repository root after Python setup. [`solve_initial`](backend/solver.py) ignores previous seating. [`solve`](backend/solver.py) uses `previous_assignments` when present to minimize moves first, then the preference penalty. Each call has one worker and a 15-second search limit.
+
+```sh
+.venv/bin/python - <<'PY'
+from pathlib import Path
+from backend.models import parse_request
+from backend.solver import solve, solve_initial
+
+event = parse_request(Path("fixtures/eight-guests.json").read_bytes())
+initial = solve_initial(event)
+
+# Repair the fixture's fixed approved snapshot after closing K.
+table_k = next(table for table in event["tables"] if table["id"] == "K")
+table_k["available"] = False
+repair = solve(event)
+for label, result in [("Initial", initial), ("Repair", repair)]:
+    print(label, result["status"], result["solver_ms"], "ms")
+    if "metrics" in result:
+        print(result["metrics"])
+PY
+```
+
+The [eight-guest tests](backend/tests/test_solver.py) verified an optimal initial penalty of 1. Both warmth preferences were met and one family split across two tables. A fresh solve has no baseline for counting moves or unchanged guests.
+
+The repair uses the fixture’s approved seating. Only Gita and Hari move from K to N. Six guests stay put, one warmth preference goes unmet and no family splits. The result lists each move in `moved_guests` with the guest ID and old and new table IDs. Arrivals and cancellations do not count as moves.
+
+## Check a proposed plan
+
+[`score_plan(event, assignments)`](backend/validator.py) checks the hard rules and returns preference metrics and guest moves for a supplied assignment. The solver checks every solution against this independent score. See [the current handoff](context.md) for the next milestone.
+
+## AWS deployment
+
+The public API base URL is `https://a9wo68xts7.execute-api.ap-southeast-2.amazonaws.com`. **Use synthetic data only.** To try the [eight-guest request](fixtures/eight-guests.json) from the repository root, run
+
+```sh
+curl --fail-with-body -sS -H 'Content-Type: application/json' \
+  --data-binary @fixtures/eight-guests.json \
+  https://a9wo68xts7.execute-api.ap-southeast-2.amazonaws.com/optimize
+```
+
+The fixture includes a previous plan with K open. The [smoke test](infra/smoke.py) removes that history for the initial solve, then closes K against the fixture’s fixed approved plan. On 18 December 2026, the deployed API returned the following results in a single run. Both plans passed independent validation with zero hard violations.
+
+| Request | Result | Solver | Handler | Client total | Request ID |
+| --- | --- | ---: | ---: | ---: | --- |
+| First `GET /health` | 200, healthy | — | 0 ms | 15,827 ms | `Ik5UDh5MSwMEPRQ=` |
+| Initial solve | 200, `OPTIMAL`, penalty 1 | 906 ms | 1,395 ms | 3,512 ms | `Ik5WthdOywMEPKw=` |
+| Close K | 200, `OPTIMAL`, G and H moved to N, six stayed | 1 ms | 5 ms | 2,019 ms | `Ik5XPiSfSwMEPGw=` |
+| Remove N’s accessible slot with K closed | 200, `INFEASIBLE`, one accessible slot short, no plan | 0 ms | 0 ms | 2,171 ms | `Ik5Xlju4ywMEPrA=` |
+| Submit `{}` | 422, no plan | — | 0 ms | 2,036 ms | `Ik5X5h4DSwMEPrw=` |
+
+Times are rounded to milliseconds. Client totals include the HTTPS round trip from the Python test client. CloudWatch matched all five requests. A separate 524,289-byte request returned 422 with no plan. The application logs contained only request ID, HTTP status and duration.
+
+**Cold start** · The first health check took 15.827 seconds. CloudWatch recorded a 10,000.33 ms initialization timeout. [Lambda retried initialization](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html) and the request succeeded. All five requests shared a log stream, so the solve and repair used a warm environment. A cold optimization could leave less time before the gateway deadline. See the [first scale checks](#first-scale-checks) for separate larger trials.
+
+The [deployment guide](infra/README.md) covers local Docker and CloudShell. API Gateway invokes a 2,048 MB x86-64 Lambda with a 25-second timeout using the tested image digest from private ECR. API Gateway allows one request per second per route with a burst of three. The browser origin is currently `http://127.0.0.1:5177`. Direct callers can still reach the API. The regional quota precluded reserving two executions. CloudWatch retains logs for seven days.
+
+The budget target is **under $15** for the demo. As an illustration, 1,000 calls billed at 2 GB for 15 seconds each consume 30,000 GB-seconds, about $0.50 at [AWS’s example Lambda compute rate](https://aws.amazon.com/lambda/pricing/). Actual charges depend on region, billed duration, traffic, API requests, storage, logs and hosting. Check [credit eligibility](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html) and monitor usage while the public endpoint is online.
+
+## First scale checks
+
+Run `.venv/bin/python -m fixtures.scenarios` to reproduce both synthetic fixtures. With a running local server, use `.venv/bin/python -m fixtures.trial http://127.0.0.1:8000`. Substituting the Sydney API URL sends three billable requests. The [trial](fixtures/trial.py) recomputes assignments' hard violations, preferences, family splits and moves independently.
+
+On 18 December the [40-person case](fixtures/heater-40.json) filled all four tables. Changing only Asha’s warm table to cold moved Asha and Ravi to the other warm table. Noor and one other guest made room. **Four moved, 36 stayed, zero hard violations.** Warmth preferences met fell from 17/17 to 8/17. The repair took 896 ms from the Python client.
+
+| AWS run | Status | Search | Handler | Client total | Penalty | Request ID |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| 40 initial, cold | OPTIMAL | 792 ms | 1,290 ms | 5,206 ms | 0 | `IlV_WgVBywMEK-A=` |
+| 40 heater, warm | OPTIMAL | 7 ms | 13 ms | 896 ms | 18 | `IlWAVgd5SwMEK-A=` |
+| 400 initial, warm | FEASIBLE | 15,005 ms | 15,145 ms | 16,461 ms | 10 | `IlWAug0sSwMEJJQ=` |
+
+CloudWatch matched all three requests in the same environment and reported 2,579.41 ms of initialization on the first. All plans passed independent checks. The [400-person case](fixtures/guests-400.json) uses seed 20261218, 40 tables of ten, 20 accessible guests, 14 families and 53 hard rules. It met 70 of 74 warmth preferences with two family splits. The solver used its 15-second search budget without proving optimality. Locally this case produced a feasible result in 15,043 ms including model construction and verification. These are individual observations.
+
+## Credits
+
+Built with assistance from OpenAI Codex. The frontend uses React, Vite, Tailwind CSS, Lucide, DM Sans and Fraunces through Fontsource. The backend uses [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver) and Pydantic. AWS infrastructure uses SAM.

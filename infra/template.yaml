@@ -1,0 +1,99 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ShaadiOS stateless seating API
+
+Parameters:
+  ImageUri:
+    Type: String
+    Description: Private ECR image URI with an explicit tag or digest in this region
+  WebOrigin:
+    Type: String
+    Description: Exact origin of the web app without a trailing slash
+    Default: http://127.0.0.1:5177
+    AllowedPattern: 'https://[A-Za-z0-9.-]+|http://127\.0\.0\.1:5177'
+  ReserveConcurrency:
+    Type: String
+    Description: Reserve two executions when the regional Lambda quota allows it
+    Default: 'no'
+    AllowedValues: ['yes', 'no']
+
+Conditions:
+  ReserveTwo: !Equals [!Ref ReserveConcurrency, 'yes']
+
+Resources:
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      DefinitionBody:
+        openapi: 3.0.1
+        info:
+          title: ShaadiOS
+          version: '0.1'
+        paths: {}
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref WebOrigin
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [Content-Type]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 3
+        ThrottlingRateLimit: 1
+
+  ServiceLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  SeatingRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WriteSeatingLogs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt ServiceLogs.Arn
+
+  SeatingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageUri: !Ref ImageUri
+      Architectures: [x86_64]
+      MemorySize: 2048
+      Timeout: 25
+      Role: !GetAtt SeatingRole.Arn
+      ReservedConcurrentExecutions: !If [ReserveTwo, 2, !Ref 'AWS::NoValue']
+      LoggingConfig:
+        LogGroup: !Ref ServiceLogs
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /health
+            Method: GET
+        Optimize:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /optimize
+            Method: POST
+
+Outputs:
+  ApiBaseUrl:
+    Description: Public base URL for the frontend
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  LogGroup:
+    Description: CloudWatch log group for matching API request IDs
+    Value: !Ref ServiceLogs

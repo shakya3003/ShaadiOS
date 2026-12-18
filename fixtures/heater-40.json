@@ -1,0 +1,272 @@
+{
+  "input_revision": 1,
+  "guests": [
+    {
+      "id": "asha",
+      "display_name": "Asha",
+      "status": "confirmed",
+      "requires_accessible": true
+    },
+    {
+      "id": "ravi",
+      "display_name": "Ravi",
+      "status": "confirmed"
+    },
+    {
+      "id": "noor",
+      "display_name": "Noor",
+      "status": "confirmed",
+      "requires_accessible": true
+    },
+    {
+      "id": "meera",
+      "display_name": "Meera",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "ishan",
+      "display_name": "Ishan",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "zara",
+      "display_name": "Zara",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "vihaan",
+      "display_name": "Vihaan",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "diya",
+      "display_name": "Diya",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "kabir",
+      "display_name": "Kabir",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "tara",
+      "display_name": "Tara",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "rohan",
+      "display_name": "Rohan",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "anika",
+      "display_name": "Anika",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "sana",
+      "display_name": "Sana",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "arjun",
+      "display_name": "Arjun",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "kiran",
+      "display_name": "Kiran",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "dev",
+      "display_name": "Dev",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "naina",
+      "display_name": "Naina",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "harsh",
+      "display_name": "Harsh",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "ira",
+      "display_name": "Ira",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "mira",
+      "display_name": "Mira",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "maya",
+      "display_name": "Maya",
+      "status": "confirmed"
+    },
+    {
+      "id": "arnav",
+      "display_name": "Arnav",
+      "status": "confirmed"
+    },
+    {
+      "id": "aman",
+      "display_name": "Aman",
+      "status": "confirmed"
+    },
+    {
+      "id": "neil",
+      "display_name": "Neil",
+      "status": "confirmed"
+    },
+    {
+      "id": "kavya",
+      "display_name": "Kavya",
+      "status": "confirmed"
+    },
+    {
+      "id": "vikram",
+      "display_name": "Vikram",
+      "status": "confirmed"
+    },
+    {
+      "id": "rani",
+      "display_name": "Rani",
+      "status": "confirmed"
+    },
+    {
+      "id": "riya",
+      "display_name": "Riya",
+      "status": "confirmed"
+    },
+    {
+      "id": "adi",
+      "display_name": "Adi",
+      "status": "confirmed"
+    },
+    {
+      "id": "pooja",
+      "display_name": "Pooja",
+      "status": "confirmed"
+    },
+    {
+      "id": "anil",
+      "display_name": "Anil",
+      "status": "confirmed"
+    },
+    {
+      "id": "leela",
+      "display_name": "Leela",
+      "status": "confirmed"
+    },
+    {
+      "id": "tina",
+      "display_name": "Tina",
+      "status": "confirmed"
+    },
+    {
+      "id": "aarti",
+      "display_name": "Aarti",
+      "status": "confirmed"
+    },
+    {
+      "id": "zoya",
+      "display_name": "Zoya",
+      "status": "confirmed"
+    },
+    {
+      "id": "rahul",
+      "display_name": "Rahul",
+      "status": "confirmed"
+    },
+    {
+      "id": "farah",
+      "display_name": "Farah",
+      "status": "confirmed"
+    },
+    {
+      "id": "jai",
+      "display_name": "Jai",
+      "status": "confirmed"
+    },
+    {
+      "id": "neha",
+      "display_name": "Neha",
+      "status": "confirmed"
+    },
+    {
+      "id": "nikhil",
+      "display_name": "Nikhil",
+      "status": "confirmed"
+    }
+  ],
+  "tables": [
+    {
+      "id": "W1",
+      "zone": "warm",
+      "capacity": 10,
+      "accessible_slots": 1,
+      "available": true
+    },
+    {
+      "id": "W2",
+      "zone": "warm",
+      "capacity": 10,
+      "accessible_slots": 1,
+      "available": true
+    },
+    {
+      "id": "N1",
+      "zone": "neutral",
+      "capacity": 10,
+      "accessible_slots": 0,
+      "available": true
+    },
+    {
+      "id": "N2",
+      "zone": "neutral",
+      "capacity": 10,
+      "accessible_slots": 0,
+      "available": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "type": "allowed_zone",
+      "guest_ids": [
+        "asha"
+      ],
+      "zone": "warm"
+    },
+    {
+      "id": "r2",
+      "type": "together",
+      "guest_ids": [
+        "asha",
+        "ravi"
+      ]
+    }
+  ]
+}

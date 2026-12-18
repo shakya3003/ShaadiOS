@@ -1,0 +1,1 @@
+"""ShaadiOS seating service."""

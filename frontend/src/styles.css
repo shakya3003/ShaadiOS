@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "DM Sans Variable", sans-serif;
+  --color-wine: #832f42;
+}
+
+body {
+  background: #fcf8f1;
+  color: #382427;
+  font-family: var(--font-sans);
+}
+
+.page {
+  width: min(70rem, 91%);
+  margin-inline: auto;
+}
+
+button:enabled { cursor: pointer; }
+.zone.warm { background: #fce8c8; color: #854315; }
+.zone.neutral { background: #e6efdf; color: #375641; }
+.zone.cold { background: #e3edf7; color: #345172; }
