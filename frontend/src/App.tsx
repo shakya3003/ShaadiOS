@@ -1,88 +1,146 @@
-import { useState } from 'react'
-import { Accessibility, Search, Snowflake, Sun, Wind, X } from 'lucide-react'
-import sample from '../../fixtures/eight-guests.json'
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { AlertCircle, Armchair, Check, ChevronDown, Flower2, LayoutGrid, LoaderCircle, Sparkles, UsersRound } from 'lucide-react'
+import { optimize, type PlanError } from './api/client'
 import { ApiStatus } from './components/ApiStatus'
-
-const assignments: Record<string, string> = sample.previous_assignments
-const tables = sample.tables.map(table => ({
-  ...table,
-  guests: sample.guests.filter(guest => assignments[guest.id] === table.id),
-}))
-const capacity = tables.reduce((sum, table) => sum + table.capacity, 0)
+import Guests from './components/Guests'
+import Modal from './components/Modal'
+import { Overview } from './components/Overview'
+import { Room } from './components/Room'
+import Rules from './components/Rules'
+import Venue from './components/Venue'
+import { confirmed, openSeats, seconds, type SeatingEvent } from './domain'
+import { samples } from './samples'
+import { canApprove, initialWorkspace, reduce, requestData, ticketFor } from './workspace'
 
 export default function App() {
-  const [search, setSearch] = useState('')
-  const query = search.trim().toLowerCase()
-  const matches = (name: string) => name.toLowerCase().includes(query)
-  const visible = tables.filter(table => !query || table.guests.some(g => matches(g.display_name)))
+  const [page, setPage] = useState('Seating plan')
+  const [selected, setSelected] = useState<string>()
+  const [replacement, setReplacement] = useState<number>()
+  const [state, dispatch] = useReducer(reduce, 0, initialWorkspace)
+  const { index, event, approved, draft, edited, pending, error } = state
+  const busy = !!pending
+  const current = useRef<AbortController | null>(null)
+  const requestNumber = useRef(0)
+  useEffect(() => () => current.current?.abort(), [])
 
-  return (
-    <>
-      <header className="border-b border-stone-300/60">
-        <div className="page flex items-center justify-between py-5">
-          <div className="flex items-center gap-2 font-display text-[25px] font-semibold tracking-tight text-wine">
-            <img src="/marigold.svg" width="37" height="37" alt="" />
-            ShaadiOS
-          </div>
-          <ApiStatus />
-        </div>
-      </header>
-      <main className="page py-10 md:py-16">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+  function cancelRequest() {
+    current.current?.abort()
+    current.current = null
+    setSelected(undefined)
+  }
+
+  function change(next: SeatingEvent) {
+    cancelRequest()
+    dispatch({ type: 'edit', event: next })
+  }
+
+  function load(index: number) {
+    cancelRequest()
+    dispatch({ type: 'load', index })
+    setReplacement(undefined)
+    setPage('Seating plan')
+  }
+
+  async function generate() {
+    if (current.current || busy) return
+    const ticket = ticketFor(state, ++requestNumber.current)
+    const controller = new AbortController()
+    current.current = controller
+    setSelected(undefined)
+    dispatch({type:'begin', ticket})
+    try {
+      const result = await optimize(requestData(state), controller.signal)
+      dispatch({ type: 'solved', ticket, result })
+    } catch (e) {
+      if (!controller.signal.aborted) dispatch({ type: 'failed', ticket, error: e as PlanError })
+    } finally {
+      if (current.current === controller) current.current = null
+    }
+  }
+
+  function discard() {
+    cancelRequest()
+    dispatch({ type: 'discard' })
+  }
+
+  const chart = approved?.event ?? event
+  const visible = approved ?? draft
+  const ready = confirmed(event).length > 0 && event.tables.length > 0
+  return <>
+    <header className="mast"><div className="page row">
+      <div className="brand"><img src="/marigold.svg" width="38" height="38" alt="" />ShaadiOS</div>
+      <nav aria-label="Workspace">
+        {['Seating plan', 'Guests', 'Venue', 'Rules'].map(item => <button key={item}
+          aria-current={page === item ? 'page' : undefined} onClick={() => setPage(item)}>{item}
+          {item === 'Seating plan' && approved && edited && <span aria-label="Unapproved edits" className="changed-dot" />}
+        </button>)}
+      </nav>
+      <div className="grow" />
+      <ApiStatus />
+      <label className="sample">
+        <Flower2 />{samples[index].name}<ChevronDown />
+        <select aria-label="Load sample wedding" value={index} onChange={e => {
+          const next = Number(e.target.value)
+          if (edited || draft || approved || busy) setReplacement(next)
+          else load(next)
+        }}>
+          {samples.map((s, i) => <option key={s.name} value={i}>{s.name} · {s.data.guests.length} guests</option>)}
+        </select>
+      </label>
+    </div></header>
+    <main className="page">
+      {page !== 'Seating plan' && approved && <div className="edit-note">
+        <span>{edited ? 'Unapproved edits' : 'Approved version ' + approved.version} · Changes stay separate from the approved chart.</span>
+        <button className="link" onClick={() => setPage('Seating plan')}>Return to plan</button>
+      </div>}
+      {page === 'Venue' && <Venue event={event} change={change} reserved={approved?.event.tables.map(t => t.id)} />}
+      {page === 'Rules' && <Rules event={event} change={change} />}
+      {page === 'Guests' && <Guests event={event} change={change} />}
+      {page === 'Seating plan' && <>
+        <div className="title-row">
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[.17em] text-wine">Sample wedding</p>
-            <h1 className="font-display text-5xl tracking-tight md:text-6xl">Seating plan</h1>
-            <p className="mt-4 text-stone-600">
-              {sample.guests.length} guests &nbsp;·&nbsp; {tables.length} tables &nbsp;·&nbsp; {capacity - sample.guests.length} open seats
-            </p>
+            <h1>Seating plan</h1>
+            <div className="stats">
+              {approved && <span className="phase positive"><Check />Approved v{approved.version}</span>}
+              <span><UsersRound />{confirmed(chart).length} guests</span>
+              <span><LayoutGrid />{chart.tables.length} tables</span>
+              <span><Armchair />{openSeats(chart)} seats</span>
+            </div>
           </div>
-          <label className="flex w-full items-center gap-3 rounded-full border border-stone-300 bg-white px-4 py-3 text-stone-500 focus-within:ring-2 focus-within:ring-wine sm:w-72">
-            <Search size={19} aria-hidden />
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              className="min-w-0 flex-1 text-stone-900 outline-none" aria-label="Find a guest" placeholder="Find a guest" />
-            {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search"><X size={18} /></button>}
-          </label>
+          <div className="actions">
+            {(draft || (approved && edited)) && <button className="secondary" onClick={discard}>
+              {approved ? 'Discard changes' : 'Discard draft'}
+            </button>}
+            {draft ? <button className="primary" disabled={!canApprove(state)} onClick={() => {
+              setSelected(undefined)
+              dispatch({ type: 'approve', id: draft.plan.plan_id })
+            }}><Check />{approved ? 'Approve repair' : 'Approve plan'}</button>
+              : (!approved || edited) && <button className="primary" disabled={busy || !ready} onClick={generate}>
+                {busy ? <><LoaderCircle className="animate-spin" />Finding seats…</>
+                  : <><Sparkles />{error ? 'Try again' : approved ? 'Preview repair' : 'Generate plan'}</>}
+              </button>}
+          </div>
         </div>
-        <section aria-label="Tables" className="grid gap-5 md:grid-cols-3">
-          {visible.map(table => {
-            const ZoneIcon = table.zone === 'warm' ? Sun : table.zone === 'cold' ? Snowflake : Wind
-            return (
-              <article key={table.id} className="overflow-hidden rounded-2xl border border-stone-300/70 bg-white">
-                <div className={`zone ${table.zone} flex items-center justify-between gap-2 p-5`}>
-                  <h2 className="font-display text-2xl">Table {table.id}</h2>
-                  <span className="flex items-center gap-1.5 text-sm font-semibold capitalize"><ZoneIcon size={17} aria-hidden />{table.zone}</span>
-                </div>
-                <ul className="divide-y divide-stone-100 px-5">
-                  {Array.from({ length: table.capacity }, (_, i) => {
-                    const guest = table.guests[i]
-                    return (
-                      <li key={guest?.id ?? i} className="flex h-16 items-center gap-3">
-                        {guest ? (
-                          <>
-                            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-stone-100 text-sm text-stone-600">{guest.display_name[0]}</span>
-                            <span className={query && matches(guest.display_name) ? 'rounded bg-amber-100 px-1 font-semibold' : ''}>{guest.display_name}</span>
-                            {guest.requires_accessible && <Accessibility className="ml-auto text-stone-500" size={18} aria-label="Requires accessible seating" />}
-                          </>
-                        ) : (
-                          <>
-                            <span className="size-8 rounded-full border border-dashed border-stone-300" />
-                            <span className="text-sm text-stone-500">Open seat</span>
-                          </>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-                <p className="border-t border-stone-200 px-5 py-3.5 text-sm text-stone-600">
-                  {table.guests.length} of {table.capacity} seats occupied
-                </p>
-              </article>
-            )
-          })}
-        </section>
-        {!visible.length && <p role="status" className="border-y border-stone-200 py-10">No guest matches “{search}”.</p>}
-        <p className="mt-6 text-sm text-stone-500">Read-only preview with synthetic guests and a fixed seating plan.</p>
-      </main>
-    </>
-  )
+        {!ready && <p className="warning">Add confirmed guests and at least one table to generate a plan.</p>}
+        {error && <div className="warning" role="alert"><AlertCircle /><span>{error.message}
+          {error.requestId && <small>Request {error.requestId}</small>}</span></div>}
+        {busy && <p role="status" className="progress-note">Checking guest needs and seating rules. This may take up to 30 seconds.</p>}
+        {approved && edited && <div className="progress-note">
+          {draft ? <strong>{draft.plan.status === 'OPTIMAL' ? 'Optimal' : 'Feasible'} repair · {draft.plan.metrics.move_count} move · {draft.plan.metrics.unchanged_count} stay · {draft.plan.validation.hard_violations} hard violations · {seconds(draft.elapsed)}. </strong>
+            : <strong>Changes pending · {confirmed(event).length} confirmed for {openSeats(event)} seats. </strong>}
+          The chart shows approved version {approved.version} until you approve a new plan.
+        </div>}
+        <div className="planner">
+          <Room key={index} event={chart} plan={visible?.plan} selected={selected} onSelect={setSelected} />
+          <Overview event={chart} result={visible} version={approved?.version} selected={selected} onClose={() => setSelected(undefined)} />
+        </div>
+      </>}
+    </main>
+    {replacement !== undefined && <Modal title="Load another sample?" close={() => setReplacement(undefined)}>
+      <p>Loading {samples[replacement].name} will replace the current event, including any approved plan.</p>
+      <div className="actions mt-5"><button className="secondary" onClick={() => setReplacement(undefined)}>Keep event</button>
+        <button className="primary" onClick={() => load(replacement)}>Load sample</button></div>
+    </Modal>}
+    <footer className="page">Sample wedding · Use synthetic names only</footer>
+  </>
 }

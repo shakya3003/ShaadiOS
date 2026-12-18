@@ -6,7 +6,7 @@
 
 The [organizer’s brief](https://www.wemakedevs.org/aws/winter) already suggests wedding seating and late RSVPs. Our contribution is to **explain why a repair needs a certain number of moves**, show the comfort trade-off and give the organizer a short list to act on. The heater failure is a manual zone edit. It uses the AWS solver, approval flow and table grid already in the PRD.
 
-Use the [PRD](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md) for scope, [context.md](context.md) for the handoff and [README.md](README.md) for setup. **Day 1 is complete.** Sydney verified the eight-guest closure, the 40-guest heater swap and one feasible 400-guest solve. See [measurements](README.md#first-scale-checks). Acceptance counts below are targets unless marked verified.
+Use the [PRD](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md) for scope, [context.md](context.md) for the handoff and [README.md](README.md) for setup. **Days 1 and 2 are complete.** The [hosted planner](https://main.dd6uwc3os1fif.amplifyapp.com) generates and approves plans, keeps the approved chart through edits and rejects late responses. Sydney also verified the eight-guest closure, the 40-guest heater swap and one feasible 400-guest solve. See [measurements](README.md#first-scale-checks). Acceptance counts below are targets unless marked verified.
 
 | Day | Finish line |
 | --- | --- |
@@ -69,11 +69,11 @@ A and E need accessible seating. B must sit in the warm zone with A. C and G mus
 
 **Fri 18 Dec · 11 h · Generate and approve from a hosted browser**
 
-- [ ] **2 h** — Build one React workspace with sample data. Wire Generate to the deployed API, render status, duration and validation, then publish a first Amplify build. Check CORS immediately.
-- [ ] **2.5 h** — Add CSV parsing with row errors, guest add/edit/remove, cancellation, group IDs, warmth and accessibility flags. Show confirmed count against open seats.
-- [ ] **2 h** — Add table generation, stable IDs, capacity, slots, zone and availability. Support adding, editing and removing pair and allowed-zone rules. Label **Requires warmth** separately from **Prefers warmth**.
-- [ ] **2.5 h** — Build searchable table cards with occupancy, accessible slots and zone. Show missed warmth, family splits and hard violations. Reserve space beside the grid for the move list. Keep the same card positions across revisions.
-- [ ] **2 h** — Wire approval and revision checks, busy and retry states. Redeploy. Approve 40 guests, find Asha, edit her zone and confirm the approved chart stays intact. Edit during a request and prove the late response cannot be approved.
+- [x] **2 h** — Build one React workspace with sample data. Wire Generate to the deployed API, render status, duration and validation, then publish a first Amplify build. Check CORS immediately. **Verified 18 Dec.** Signed-out Chrome solved 40 guests on [Amplify](https://main.dd6uwc3os1fif.amplifyapp.com). API preflight, table search and mobile width passed.
+- [x] **2.5 h** — Add CSV parsing with row errors, guest add/edit/remove, cancellation, group IDs, warmth and accessibility flags. Show confirmed count against open seats. **Verified locally.** CSV, guest edits, cancellation and linked rule removal passed.
+- [x] **2 h** — Add table generation, stable IDs, capacity, slots, zone and availability. Support adding, editing and removing pair and allowed-zone rules. Label **Requires warmth** separately from **Prefers warmth**. **Verified locally.** Stable IDs, zone-only edits, closures, rule changes and invalid inputs tested.
+- [x] **2.5 h** — Build searchable table cards with occupancy, accessible slots and zone. Show missed warmth, family splits and hard violations. Reserve space beside the grid for the move list. Keep the same card positions across revisions. **Verified locally.** Search retains table order and the detail panel reports warmth, seating and access.
+- [x] **2 h** — Wire approval and revision checks, busy and retry states. Redeploy. Approve 40 guests, find Asha, edit her zone and confirm the approved chart stays intact. Edit during a request and prove the late response cannot be approved. **Verified on Amplify, 18 Dec.** Approved 40 guests, located Asha, held a real repair response until a second edit and confirmed version 1 stayed intact. Discard restored the original zone. The next valid repair became version 2 only on approval. [Evidence](README.md#approval-check).
 
 ## Day 3
 

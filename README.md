@@ -2,7 +2,15 @@
 
 ShaadiOS helps an organizer seat guests at a winter wedding and review who needs to move when plans change.
 
-**AWS API live in Sydney** · [Check service health](https://a9wo68xts7.execute-api.ap-southeast-2.amazonaws.com/health) or see the [verified results](#aws-deployment). `POST /optimize` generates, repairs and independently verifies seating plans. The React preview still shows a fixed, synthetic eight-guest plan with search and a local health check.
+[Open the synthetic wedding planner](https://main.dd6uwc3os1fif.amplifyapp.com) · [API health](https://a9wo68xts7.execute-api.ap-southeast-2.amazonaws.com/health). Choose a sample, generate a seating plan and select a table to see its occupants. The solver runs in Sydney. Use synthetic aliases only.
+
+## Try an approval
+
+1. Open **Winter reception**, choose **Generate plan**, then **Approve plan**.
+2. Search for Asha and note her table. In **Venue**, edit that table, set its zone to **Cold**, keep it open and save.
+3. Return to the plan and choose **Preview repair**. The chart still shows approved version 1. Choose **Discard changes** to restore the original inputs or **Approve repair** to replace the chart with version 2.
+
+The event currently lives in memory. Refreshing the page clears it. The detailed repair comparison, persistence and CSV export are upcoming milestones.
 
 ## Run locally
 
@@ -13,7 +21,7 @@ make setup
 make dev
 ```
 
-Open [the seating preview](http://127.0.0.1:5177/) and search for `Hari` to find table K. The frontend proxies `/api` to the [loopback API](http://127.0.0.1:8000/health). Stop both servers with Ctrl+C. Local development needs no AWS credentials.
+Open [the planner](http://127.0.0.1:5177/), generate a plan for Winter reception and search for Asha. Vite proxies `/api` to the [loopback API](http://127.0.0.1:8000/health). Stop both servers with Ctrl+C. Local development needs no AWS credentials.
 
 If frontend dependencies are already installed, use `make setup-python` to finish the Python setup. It installs the pinned packages in `.venv`, checks dependencies, parses the sample with Pydantic and solves a one-variable CP-SAT test.
 
@@ -25,11 +33,23 @@ If frontend dependencies are already installed, use `make setup-python` to finis
 | `make check` | Run tests and build. Run `make setup-python` separately to verify native solver dependencies. |
 | `make cloudshell` | Create `shaadios-aws.zip` from an explicit list of runtime, deployment and synthetic fixture files. Requires `zip`. No AWS calls. |
 
+## Guest import
+
+Under **Guests**, use **Import CSV** to append guests or replace the list. Check the preview before applying it. Download a sample from the dialog or start with the following UTF-8 CSV.
+
+```csv
+guest_id,display_name,group_id,status,requires_accessible,prefers_warm
+001,"Guest, One",F1,confirmed,true,false
+002,Guest Two,F1,cancelled,false,true
+```
+
+Only `guest_id` (also accepted as `id`) and `display_name` are required. Omit the status column to confirm everyone. Otherwise use `confirmed` or `cancelled`. Blank flags default to false. Invalid rows block the entire import. Guest IDs stay stable during edits. Cancelling a guest deactivates their rules and keeps them available for reinstatement.
+
 ## Project layout
 
 | Location | Contents |
 | --- | --- |
-| [frontend/src](frontend/src/) | React, TypeScript and Tailwind preview, API client and component tests. |
+| [frontend/src](frontend/src/) | React, TypeScript and Tailwind planner, API client and component tests. |
 | [backend](backend/) | Lambda handler, local server, typed requests and results, independent validation and CP-SAT generation and repair. |
 | [backend/tests](backend/tests/) | Route, log privacy, coverage, cancellation and closure checks. |
 | [fixtures/eight-guests.json](fixtures/eight-guests.json) | Shared sample request and its previous table assignments. Keep this data synthetic. |
@@ -58,7 +78,7 @@ Every HTTP 200 optimization response includes `status`, `input_revision`, `solve
 
 The search has a 15-second limit. The handler shortens it when needed to reserve one second of [remaining Lambda time](https://docs.aws.amazon.com/lambda/latest/dg/python-context.html) for verification and response handling. If [API Gateway throttling](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-throttling.html) returns 429, wait before retrying.
 
-The browser defaults to the local proxy. To test a remote API, put its public base URL in `frontend/.env.local` using [the example](frontend/.env.example), then run `cd frontend && npm run dev:web`. Never put secrets in browser configuration.
+The browser defaults to the local proxy. The Sydney API allows the hosted Amplify origin. For a separate API that permits your local origin, put its public base URL in `frontend/.env.local` using [the example](frontend/.env.example), then run `cd frontend && npm run dev:web`. Never put secrets in browser configuration.
 
 ## Solve the sample locally
 
@@ -116,9 +136,23 @@ Times are rounded to milliseconds. Client totals include the HTTPS round trip fr
 
 **Cold start** · The first health check took 15.827 seconds. CloudWatch recorded a 10,000.33 ms initialization timeout. [Lambda retried initialization](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html) and the request succeeded. All five requests shared a log stream, so the solve and repair used a warm environment. A cold optimization could leave less time before the gateway deadline. See the [first scale checks](#first-scale-checks) for separate larger trials.
 
-The [deployment guide](infra/README.md) covers local Docker and CloudShell. API Gateway invokes a 2,048 MB x86-64 Lambda with a 25-second timeout using the tested image digest from private ECR. API Gateway allows one request per second per route with a burst of three. The browser origin is currently `http://127.0.0.1:5177`. Direct callers can still reach the API. The regional quota precluded reserving two executions. CloudWatch retains logs for seven days.
+The [deployment guide](infra/README.md) covers local Docker and CloudShell. API Gateway invokes a 2,048 MB x86-64 Lambda with a 25-second timeout using the tested image digest from private ECR. API Gateway allows one request per second per route with a burst of three. The allowed browser origin is [the Amplify site](https://main.dd6uwc3os1fif.amplifyapp.com). Direct callers can still reach the API. The regional quota precluded reserving two executions. CloudWatch retains logs for seven days.
 
 The budget target is **under $15** for the demo. As an illustration, 1,000 calls billed at 2 GB for 15 seconds each consume 30,000 GB-seconds, about $0.50 at [AWS’s example Lambda compute rate](https://aws.amazon.com/lambda/pricing/). Actual charges depend on region, billed duration, traffic, API requests, storage, logs and hosting. Check [credit eligibility](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html) and monitor usage while the public endpoint is online.
+
+The first signed-out [Amplify](https://main.dd6uwc3os1fif.amplifyapp.com) run generated a 40-guest optimal draft in 878 ms from Chrome, with 70 ms of search, 17/17 warmth and zero hard violations. [Publish a frontend build](infra/README.md#publish-the-planner).
+
+## Approval check
+
+Signed-out Chrome tested Amplify job 2 on 18 December with the 40-guest fixture. All three requests matched the application logs in CloudWatch. Browser totals below are single measurements.
+
+| Request | Observed outcome | Handler | Browser | Request ID |
+| --- | --- | ---: | ---: | --- |
+| Generate and approve | Version 1, zero hard violations, 17/17 warmth | 119 ms | 802 ms | `IliL1gxrywMEJQw=` |
+| Repair deliberately held until another edit | The app kept version 1 and offered no approval for the late result | 13 ms | Deliberately delayed | `IliMDilZSwMEJmg=` |
+| Repair again after discard and a new zone change | Version 2 on approval, 4 moved, 36 stayed, zero hard violations, 8/17 warmth | 10 ms | 446 ms | `IliMMiGEywMEJ4w=` |
+
+[Interaction tests](frontend/src/approval.test.tsx) also deliver a stale result through a simulated transport that ignores cancellation. [Reducer tests](frontend/src/workspace.test.ts) verify stale revisions, mismatched plan IDs, incorrect metrics, duplicate approval, failed requests and retries.
 
 ## First scale checks
 

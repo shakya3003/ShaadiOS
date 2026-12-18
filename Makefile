@@ -32,6 +32,7 @@ dev: $(VENV_PYTHON)
 
 test: $(VENV_PYTHON)
 	$(VENV_PYTHON) -m unittest discover -s backend/tests -v
+	$(VENV_PYTHON) -m unittest discover -s infra/tests -v
 	cd frontend && npm test
 
 build:

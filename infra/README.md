@@ -1,6 +1,6 @@
 # Deploy the ShaadiOS API
 
-The [SAM template](template.yaml) creates a public HTTP API, one Lambda function, a role limited to writing its logs, and a seven-day CloudWatch log group. Anyone with the URL can call the solver. Use synthetic data only. Deploying creates billable resources. The frontend is a separate milestone.
+The [SAM template](template.yaml) creates a public HTTP API, one Lambda function, a role limited to writing its logs, and a seven-day CloudWatch log group. Anyone with the URL can call the solver. Use synthetic data only. Deploying creates billable resources. The frontend is deployed separately with Amplify Hosting.
 
 ## Before deploying
 
@@ -57,8 +57,14 @@ python3 -m infra.smoke --stack shaadios-api --region ap-southeast-2
 
 Expect health success, an optimal initial penalty of 1, only G and H moving from K to N, a shortage of one accessible slot and an HTTP 422 for invalid input. The test checks response headers and matches request IDs, HTTP status and timing against CloudWatch, including the 422. Allow up to 90 seconds for log delivery. Record the verified URL and measured results in the project handoff. Never share account IDs, credentials or raw logs.
 
+## Publish the planner
+
+From a checkout with frontend dependencies installed, run `AWS_REGION=ap-southeast-2 python3 -m infra.hosting` using an authenticated AWS CLI. The account needs Amplify app, branch and deployment permissions plus access to update the existing CloudFormation stack. This builds with only the public stack URL in `VITE_API_BASE_URL` and uploads the [prebuilt app](https://docs.aws.amazon.com/amplify/latest/userguide/manual-deploys.html) to the tagged `shaadios-web` app on branch `main`. Only expected static files are included. It then updates the stack from the SAM source with the exact Amplify origin and checks the browser preflight. It preserves the existing image and concurrency parameters.
+
+Run `python3 -m infra.hosting --cors-only` to reconnect an existing site without uploading a build. Use the hosted origin as `WEB_ORIGIN` when redeploying the backend. Keep the local Vite proxy in development. Check a real signed-out solve and match the request ID with CloudWatch.
+
 ## Release checklist
 
 - Confirm the five live requests and log checks pass. A local `python -m infra.smoke --handler` run checks the Python code only.
-- At the frontend milestone, set `VITE_API_BASE_URL` to the stack output `ApiBaseUrl` and allow the exact hosted origin.
+- Verify the deployed web app uses the stack output `ApiBaseUrl` and the exact hosted origin.
 - After judging, remove the demo stack, then the unused private ECR images and repository. Review hosting, the separate monthly budget and billing. Stack deletion also removes its log group.

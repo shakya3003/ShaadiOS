@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 18 December 2026 · Day 1 complete · Next up is the hosted generator**
+**Handoff · 18 December 2026 · Days 1 and 2 verified · Next is Day 3 repair review**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -42,7 +42,21 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Measured on AWS** — At 40 guests the initial solve and heater repair were optimal. Four moved, 36 stayed and warmth fell from 17/17 to 8/17. At 400 the server returned `FEASIBLE` in 16.461 s from the client with 15.005 s of search and zero hard violations. All three request IDs, durations and safe log fields matched CloudWatch. See [timings](README.md#first-scale-checks). Only the initial 40-person request was cold. The earlier 10-second startup retry remains a risk.
 
-**Next task** — Day 2 starts with the React workspace, sample generation, validation and a signed-out Amplify and CORS check. The user authorized continuing automatically in roadmap order.
+**Day 2 · Hosted generation** — The [React workspace](frontend/src/App.tsx) loads [samples](frontend/src/samples.ts), sends a fresh request with the [client](frontend/src/api/client.ts) and [checks the response](frontend/src/domain.ts) before showing the [floor](frontend/src/components/Room.tsx) and [metrics](frontend/src/components/Overview.tsx). The [hosting helper](infra/hosting.py) publishes only Vite assets. SAM resolved the old origin during transformation, so the helper now passes the source template for origin changes. The deployed API allows the [Amplify origin](https://main.dd6uwc3os1fif.amplifyapp.com) only. Use Vite’s local proxy for development.
+
+**Hosted checks** — Signed-out Chrome received 200 on health and optimization, found Asha at her assigned table and passed the 390 px layout check. The initial 40-person draft was optimal with zero violations and 17/17 warmth in 878 ms from the browser. Request `IlbHqgGUywMEPrA=` matched a 200 application log with 102 ms handler duration. All nine frontend tests, five hosting tests, TypeScript and the production build passed.
+
+**Guest setup** — The [guest editor](frontend/src/components/Guests.tsx) supports stable IDs, add, rename, removal, cancellation, group ID, warmth and accessibility. Cancellations preserve rules. Removing a guest explicitly confirms deletion of linked rules. The [CSV reader](frontend/src/csv.ts) reports physical row numbers and rejects a complete import on any error. Import can append or replace with an explicit warning for lost references. All 26 frontend tests, type checking and the production build passed. Amplify job 2 includes these controls.
+
+**Venue and rules** — The [venue editor](frontend/src/components/Venue.tsx) generates tables with stable IDs, validates capacity and accessible slots, and keeps zone changes independent of availability. The [rule editor](frontend/src/components/Rules.tsx) adds, edits or removes required pairs and zones and marks cancelled guests’ rules inactive. [Shared checks](frontend/src/setup.ts) reject self-pairs, missing references and conflicting constraints. The 31 frontend tests, type check and production build passed.
+
+**Seating review** — The [room](frontend/src/components/Room.tsx) keeps every table in event order through searches and highlights a matching table. Large venues scroll within the floor. Tables above 12 seats show summary counts and a full roster on selection. The [side panel](frontend/src/components/Overview.tsx) shows accessible slots, zone rules, missed warmth, family splits and validation details. The full 32-test frontend suite and production build passed, including a feasible plan with an unmet preference.
+
+**Day 2 · Approval and stale-response protection** — The [workspace reducer](frontend/src/workspace.ts) tracks revision, active request and approved plan ID. [The planner](frontend/src/App.tsx) cancels pending work on edits and retains the approved event and plan separately. Every approval rechecks the plan against the current request and increments the version once. Drafts, retries and errors leave the approved chart intact. Discard restores the approved inputs under a new revision. See [state tests](frontend/src/workspace.test.ts), [interaction tests](frontend/src/approval.test.tsx) and their [synthetic inputs](frontend/src/testPlans.ts).
+
+**Day 2 verification** — `make check` passed 56 backend tests, five hosting tests, 39 frontend tests, TypeScript and Vite. Amplify job 2 published the [planner](https://main.dd6uwc3os1fif.amplifyapp.com) and the exact-origin CORS preflight passed. Signed-out Chrome on local and hosted builds approved 40 guests, found Asha by name and changed only her table’s zone. A second edit invalidated a deliberately delayed valid repair. The approved chart and 17/17 warmth stayed visible. Discard restored the warm table. A current repair moved four guests, kept 36 seated and gave 8/17 warmth after approval. Desktop and 390 px width checks passed. All three [hosted request IDs](README.md#approval-check) matched CloudWatch with only ID, HTTP status and duration. The in-app browser connection was unavailable, so verification used isolated Chrome.
+
+**Limits and next task** — The current planner holds the event in memory. Refresh clears the working session. Day 3 begins with [the repair review and a separate fresh comparison](implementation.md#day-3). Reuse the existing approval, discard and request checks. Show arrivals, cancellations, moves, affected tables and preference changes against the same approved snapshot. Persistence, usher handoff and export remain later tasks.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 
@@ -71,7 +85,7 @@ Reuse the PRD’s venue editor, table grid and AWS optimizer. **Heater failed** 
 
 ## API contract
 
-The local server and Lambda share a handler. Use stable string IDs throughout. The deployed gateway settings and CloudWatch records were verified in Step 6. Hosted browser timing remains pending.
+The local server and Lambda share a handler. Use stable string IDs throughout. The deployed gateway settings and CloudWatch records were verified in Step 6. See the [hosted approval check](README.md#approval-check) for browser timings.
 
 - `GET /health` returns a minimal 200. `POST /optimize` takes `input_revision`, `guests`, `tables`, `rules` and optional `previous_assignments` and `prior_plan_id`. Send the updated table zones with the existing repair request. Use the fields in PRD §06. Cap the decoded body at 512 KiB, confirmed guests at 400, tables at 50 and pair rules at 1,000.
 - A valid solve returns HTTP 200 with `status`, echoed `input_revision`, `solver_ms`, handler `duration_ms` and a `request_id` matching the CloudWatch log. Measure end-to-end time in the browser.
