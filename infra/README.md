@@ -63,6 +63,12 @@ From a checkout with frontend dependencies installed, run `AWS_REGION=ap-southea
 
 Run `python3 -m infra.hosting --cors-only` to reconnect an existing site without uploading a build. Use the hosted origin as `WEB_ORIGIN` when redeploying the backend. Keep the local Vite proxy in development. Check a real signed-out solve and match the request ID with CloudWatch.
 
+## Check an existing release
+
+From the full checkout, run `AWS_REGION=ap-southeast-2 python3 -m infra.release`. It checks the existing API and hosted origin, verifies throttling and both CORS cases, runs the synthetic smoke cases plus a size-limit rejection, and matches the six request IDs to CloudWatch. These calls use the live services.
+
+Pass `--publish` only to release a new web build to the existing tagged branch after testing. The [release helper](release.py) requires the origins to agree before publication and checks the public HTML, JavaScript and CSS against the build. The smaller backend deployment archive supports `infra.smoke`. Use the full checkout for `infra.release` and `infra.verify_logs`.
+
 ## Release checklist
 
 - Confirm the five live requests and log checks pass. A local `python -m infra.smoke --handler` run checks the Python code only.

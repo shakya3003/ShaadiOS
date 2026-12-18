@@ -34,10 +34,10 @@ export async function optimize(data: RequestData, signal: AbortSignal): Promise<
     const elapsed = Math.round(performance.now() - started)
     if (result.input_revision !== data.input_revision) throw new PlanError('The event changed. Generate a new plan.')
     if (result.status === 'INFEASIBLE') {
-      throw new PlanError('Infeasible · ' + (result.message || 'Review the venue and required rules.'), result.request_id)
+      throw new PlanError('INFEASIBLE · ' + (result.message || 'Review the venue and required rules.'), result.request_id)
     }
     if (result.status === 'UNKNOWN') {
-      throw new PlanError('Unknown · Time ran out before a plan was found. Retry or simplify the rules.', result.request_id)
+      throw new PlanError('UNKNOWN · Time ran out before a plan was found. Retry or simplify the rules.', result.request_id)
     }
     if (!validPlan(data, result)) throw new PlanError('The plan failed verification. Try again or check the event.')
     return { plan: result, elapsed }

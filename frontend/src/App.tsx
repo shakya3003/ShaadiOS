@@ -156,7 +156,7 @@ export default function App() {
         {error && <div className="warning" role="alert"><AlertCircle /><span>
           {draft && 'Fresh comparison unavailable. Your repair is still ready. '}{error.message}
           {error.requestId && <small>Request {error.requestId}</small>}</span></div>}
-        {busy && !draft && <p role="status" className="progress-note">Checking guest needs and seating rules. This may take up to 30 seconds.</p>}
+        {busy && !draft && <p role="status" className="progress-note">Checking guest needs and seating rules. This can take about 30 seconds.</p>}
         {approved && edited && !draft && <div className="progress-note">
           <strong>Changes pending · {confirmed(event).length} confirmed for {openSeats(event)} seats. </strong>
           The chart shows approved version {approved.version} until you approve a new plan.

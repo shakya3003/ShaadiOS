@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 18 December 2026 · Day 3 paired benchmarks verified · Next is hosted release testing**
+**Handoff · 18 December 2026 · P0 verified on Amplify · Next is the approved natural-language rules option**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -72,7 +72,11 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Verified results** — [Raw data](fixtures/results/paired-2026-12-18.csv) and [timings](README.md#paired-trials) cover 40 requests over loopback and 40 in Sydney. Each yielded 34 verified plans and six ten-seat shortages. All 40 AWS request IDs matched [CloudWatch](infra/verify_logs.py), with one cold start. The full heater repairs moved four versus 27 for a fresh solve in Sydney. All three AWS late-RSVP repairs moved zero versus 332 and met 70/74 warmth preferences. Two took about three seconds. One took 38.062 seconds end to end with a warm 1.744-second handler, exceeding the 25-second target. No search timeout required a solver change. The delay was outside Lambda’s handler and its cause is unconfirmed. Keep the 40-person case live and record a 400-guest run with the latency caveat. All 62 backend, six infrastructure and 74 frontend tests, type checking and Vite passed.
 
-**Limits and next task** — Publish and run the Day 3 release checks, including a hosted late-RSVP test. The new UI is local until publishing. A slow response could reach the browser timeout. Confirm the approved chart survives errors, refresh and export. No P1 work before the P0 release gate.
+**Day 3 · P0 release** — [The release helper](infra/release.py) confirmed the public build bytes, rate 1/s and burst 3, CORS, health, seating, closure, shortage, invalid input and the oversized request. CloudWatch matched all six HTTP requests with only ID, status and duration. The screen now names UNKNOWN and INFEASIBLE separately. Pattern checks found no AWS keys or local identifiers in the project, Git trees or production assets.
+
+**Verification** — `make check` passed 62 backend, eight infrastructure and 77 frontend tests, TypeScript and Vite. [Signed-out Chrome on Amplify job 3](README.md#hosted-release-check) verified input errors, four moves versus 27 after the heater failed, three after one cancellation, the private usher view, mixed arrival and closure, discard, saved changes, reset and approved CSV. Adding eight late RSVPs took 2.38 s and moved zero returning guests. The fresh plan took 15.51 s and moved 332. Both met 70/74 warmth preferences. A closure that lacked ten seats preserved approved v2 and exported all 400 aliases and tables. The 38.062 s benchmark outlier remains disclosed.
+
+**Limits and next task** — The user authorized the PRD’s optional natural-language rules after P0. Verify Sydney availability and cost controls, propose typed rules for review, validate again before applying and leave seating to CP-SAT. Keep the verified manual workflow if Bedrock is unavailable. Then rehearse, record a backup and freeze the demo. Registration remains unverified.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 
@@ -84,7 +88,7 @@ Reuse the PRD’s venue editor, table grid and AWS optimizer. **Heater failed** 
 
 - One developer, 40 focused hours, 17–20 December 2026. Aim to submit by 20:00 IST on the 20th. Show AWS working in the video. See the [event](https://www.wemakedevs.org/aws/winter) and [rules](https://www.wemakedevs.org/aws/winter/rules).
 - P0 covers one event, synthetic guests, CSV and manual edits, venue and rule setup, generate, inspect, approve, change, compare, approve or discard, reload and export.
-- Defer Bedrock, accounts, DynamoDB, drag-and-drop, exact chair positions and additional events. Never use an LLM to assign seats.
+- The user approved considering Bedrock for rule suggestions after the P0 checks. Defer accounts, DynamoDB, drag-and-drop, exact chair positions and additional events. Never use an LLM to assign seats.
 - Target 400 confirmed guests in 15 seconds of solver time and under 25 seconds end to end. Report only measured outcomes. A smaller verified demo is acceptable if the limit is disclosed.
 
 ## Proposed code boundaries

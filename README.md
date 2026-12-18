@@ -6,11 +6,22 @@ ShaadiOS helps an organizer seat guests at a winter wedding and review who needs
 
 ## Try an approval
 
-1. Open **Winter reception**, choose **Generate plan**, then **Approve plan**.
-2. Search for Asha and note her table. In **Venue**, edit that table, set its zone to **Cold**, keep it open and save.
-3. Return to the plan and choose **Preview repair**. The chart still shows approved version 1. Choose **Discard changes** to restore the original inputs or **Approve repair** to replace the chart with version 2.
+1. Choose **Winter reception**, generate a seating plan and select **Approve plan**.
+2. Find Asha, select her table and choose **Heater failed**. The table stays open. Only its zone changes from warm to cold. You can also change a table’s zone in **Venue**.
+3. Choose **Preview repair**. Inspect the moves, warmth changes and proposed seating. If all open tables were full and the heater was the only change, the planner can show a lower bound based on required zones and companions.
+4. Choose **Compare fresh plan** to run a second solve from scratch. Both move counts are relative to the same approved version. The chart still shows that approval. **Discard changes** restores it, while **Approve repair** makes the repair version 2.
+5. Open **Usher list** to see approved moves by departure table. This list appears only when the latest approval moved someone. **Export v2 CSV** downloads the approved guest IDs, aliases, tables and version.
 
-The event currently lives in memory. Refreshing the page clears it. The detailed repair comparison, persistence and CSV export are upcoming milestones.
+### More scenarios
+
+- **Late RSVPs** starts with 392 guests. Generate and approve the unchanged sample, select **Add 8 late RSVPs** and preview a repair. The shortcut restores the eight guests and their two dependent rules. Compare to a fresh solve. After approving, close T02 to demonstrate a shortage of ten seats. The prior approval remains exportable.
+- **Hall with spare seats** has 40 guests and five tables. Close an occupied neutral table after approving to see a feasible redistribution. **Family gathering** has 100 guests with a mix of families, accessible seats and required pairs.
+
+### Saves and exports
+
+The event and the last approved plan are stored in this browser on this origin. Use one tab and synthetic aliases. Refresh keeps saved edits and approvals and drops drafts and pending solves. A warning appears when storage fails. **Reset event** asks before clearing the saved copy and returning to the original sample. Switching samples replaces the previous event.
+
+The CSV contains only `guest_id,display_name,table_id,plan_version`. It uses approved names even during edits. The exporter quotes text, doubles embedded quotes and prefixes formula-like values with an apostrophe. Spreadsheet behavior varies, especially after saving a file again. Import these fields as text when using a spreadsheet. See [OWASP’s CSV guidance](https://owasp.org/www-community/attacks/CSV_Injection).
 
 ## Run locally
 
@@ -156,7 +167,7 @@ Signed-out Chrome tested Amplify job 2 on 18 December with the 40-guest fixture.
 
 ## First scale checks
 
-Run `.venv/bin/python -m fixtures.scenarios` to reproduce both synthetic fixtures. With a running local server, use `.venv/bin/python -m fixtures.trial http://127.0.0.1:8000`. Substituting the Sydney API URL sends three billable requests. The [trial](fixtures/trial.py) recomputes assignments' hard violations, preferences, family splits and moves independently.
+Run `.venv/bin/python -m fixtures.scenarios` to reproduce the 40-, 100- and 400-guest fixtures. With a running local server, use `.venv/bin/python -m fixtures.trial http://127.0.0.1:8000`. Substituting the Sydney API URL sends three billable requests. The [trial](fixtures/trial.py) recomputes assignments' hard violations, preferences, family splits and moves independently.
 
 On 18 December the [40-person case](fixtures/heater-40.json) filled all four tables. Changing only Asha’s warm table to cold moved Asha and Ravi to the other warm table. Noor and one other guest made room. **Four moved, 36 stayed, zero hard violations.** Warmth preferences met fell from 17/17 to 8/17. The repair took 896 ms from the Python client.
 
@@ -196,6 +207,22 @@ With the local server running, use the following command from the project root. 
 ```
 
 Substituting the Sydney API base URL makes 40 billable requests. Use `--trials 1` for a shorter run. With an authenticated AWS CLI and an AWS result file, run `AWS_REGION=ap-southeast-2 .venv/bin/python -m infra.verify_logs sydney-results.jsonl --output starts.json` while the logs are retained. The [runner](fixtures/benchmark.py) uses synthetic inputs only. The [log check](infra/verify_logs.py) matches the request IDs to the application records and Lambda reports.
+
+## Hosted release check
+
+On 18 December [Amplify](https://main.dd6uwc3os1fif.amplifyapp.com) job 3 served the tested production assets. Signed-out Chrome checked guest and CSV errors, capacity limits, contradictory rules, the heater swap, a cancellation, a closure with spare seats, approval and discard, restoring edits on refresh, reset and both 40- and 400-row exports. Automated tests also simulate stale replies and timeouts.
+
+| Browser action | Result | Round trip | API request |
+| --- | --- | ---: | --- |
+| Approve the winter reception | 17/17 warmth requests met | 627 ms | `Il3ABhfxywMEPOw=` |
+| Repair after a heater fails | 4 move, 36 stay, minimum reached | 307 ms | `Il3AljBESwMEPEw=` |
+| Fresh solve of that edit | 27 move, same 8/17 warmth as repair | 594 ms | `Il3A4i8RywMEPZQ=` |
+| Seat the first 392 guests | Feasible, approved as version 1 | 15.78 s | `Il3B-hvsSwMEPOw=` |
+| Add eight guests and repair | Optimal, zero moves, 70/74 warmth | 2.38 s | `Il3EshoFywMEP9g=` |
+| Fresh solve of that edit | Feasible, 332 moves, 70/74 warmth | 15.51 s | `Il3FNjfeSwMEPZQ=` |
+| Close T02 after approval | Ten seats missing, version 2 still exportable | — | `Il3HwjTbywMEPkQ=` |
+
+These are single browser observations. The [paired trials](#paired-trials) include a slow 38.062-second request. The [release checks](infra/release.py) separately verified the gateway throttle, CORS, six HTTP responses including oversized input and the corresponding CloudWatch records.
 
 ## Credits
 

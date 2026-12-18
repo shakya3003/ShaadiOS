@@ -13,7 +13,7 @@ export default function UsherList({ approved, close }: { approved: Snapshot; clo
       <div>
         <h1>Usher list</h1>
         <p className="stats"><span className="phase positive">Approved v{approved.version}</span>
-          {approved.plan.moved_guests.length} guests changing tables</p>
+          {approved.plan.moved_guests.length} {approved.plan.moved_guests.length === 1 ? 'guest' : 'guests'} changing tables</p>
       </div>
       <button className="secondary" onClick={close}><ArrowLeft />Back to plan</button>
     </div>

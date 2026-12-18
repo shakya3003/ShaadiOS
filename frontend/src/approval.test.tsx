@@ -308,3 +308,37 @@ it('keeps an older tab from overwriting an event changed elsewhere', async () =>
   expect(localStorage.getItem(storageKey)).toBeNull()
   checkOriginal()
 })
+
+it.each([
+  ['UNKNOWN', 'Time ran out'],
+  ['INFEASIBLE', 'Open tables are short by 10 seats'],
+])('keeps the approved chart and export when AWS reports %s', async (status, message) => {
+  const fetch = await approvedHall()
+  click('Heater failed')
+  fetch.mockResolvedValueOnce(reply({ status, input_revision:2, message, request_id:'solver-result' }))
+  click('Preview repair')
+  const error = await screen.findByRole('alert')
+  expect(error.textContent).toContain(status)
+  expect(error.textContent).toContain(message)
+  expect(screen.queryByText('Approve repair')).toBeNull()
+  expect(button('Export v1 CSV')).toBeTruthy()
+  checkOriginal()
+})
+
+it('dropping a solved draft by switching samples cannot resurrect it on refresh', async () => {
+  const fetch = await review()
+  const selector = screen.getByLabelText('Load sample wedding')
+  fireEvent.change(selector, { target: { value:'1' } })
+  click('Keep event')
+  expect(button('Approve repair')).toBeTruthy()
+  fireEvent.change(selector, { target: { value:'1' } })
+  click('Load sample')
+  expect(button('Generate plan')).toBeTruthy()
+  cleanup()
+  fetch.mockResolvedValueOnce(reply({status:'ok'}))
+  render(<App />)
+  await screen.findByText('API connected')
+  expect((screen.getByLabelText('Load sample wedding') as HTMLSelectElement).value).toBe('1')
+  expect(screen.queryByText('Approve repair')).toBeNull()
+  expect(screen.queryByText('Export v1 CSV')).toBeNull()
+})
