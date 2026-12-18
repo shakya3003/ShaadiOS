@@ -1,0 +1,719 @@
+{
+  "input_revision": 1,
+  "guests": [
+    {
+      "id": "G070",
+      "display_name": "Guest 070",
+      "status": "confirmed"
+    },
+    {
+      "id": "G049",
+      "display_name": "Guest 049",
+      "status": "confirmed"
+    },
+    {
+      "id": "G075",
+      "display_name": "Guest 075",
+      "status": "confirmed"
+    },
+    {
+      "id": "G012",
+      "display_name": "Guest 012",
+      "status": "confirmed"
+    },
+    {
+      "id": "G002",
+      "display_name": "Guest 002",
+      "status": "confirmed",
+      "group_id": "Family 1"
+    },
+    {
+      "id": "G004",
+      "display_name": "Guest 004",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G061",
+      "display_name": "Guest 061",
+      "status": "confirmed",
+      "requires_accessible": true,
+      "group_id": "Family 7"
+    },
+    {
+      "id": "G072",
+      "display_name": "Guest 072",
+      "status": "confirmed"
+    },
+    {
+      "id": "G069",
+      "display_name": "Guest 069",
+      "status": "confirmed"
+    },
+    {
+      "id": "G024",
+      "display_name": "Guest 024",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G008",
+      "display_name": "Guest 008",
+      "status": "confirmed"
+    },
+    {
+      "id": "G066",
+      "display_name": "Guest 066",
+      "status": "confirmed"
+    },
+    {
+      "id": "G021",
+      "display_name": "Guest 021",
+      "status": "confirmed",
+      "requires_accessible": true
+    },
+    {
+      "id": "G031",
+      "display_name": "Guest 031",
+      "status": "confirmed",
+      "group_id": "Family 4"
+    },
+    {
+      "id": "G014",
+      "display_name": "Guest 014",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G079",
+      "display_name": "Guest 079",
+      "status": "confirmed"
+    },
+    {
+      "id": "G091",
+      "display_name": "Guest 091",
+      "status": "confirmed",
+      "group_id": "Family 10"
+    },
+    {
+      "id": "G006",
+      "display_name": "Guest 006",
+      "status": "confirmed"
+    },
+    {
+      "id": "G035",
+      "display_name": "Guest 035",
+      "status": "confirmed"
+    },
+    {
+      "id": "G052",
+      "display_name": "Guest 052",
+      "status": "confirmed"
+    },
+    {
+      "id": "G067",
+      "display_name": "Guest 067",
+      "status": "confirmed"
+    },
+    {
+      "id": "G041",
+      "display_name": "Guest 041",
+      "status": "confirmed",
+      "requires_accessible": true,
+      "prefers_warm": true
+    },
+    {
+      "id": "G017",
+      "display_name": "Guest 017",
+      "status": "confirmed"
+    },
+    {
+      "id": "G001",
+      "display_name": "Guest 001",
+      "status": "confirmed",
+      "requires_accessible": true,
+      "group_id": "Family 1"
+    },
+    {
+      "id": "G076",
+      "display_name": "Guest 076",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G082",
+      "display_name": "Guest 082",
+      "status": "confirmed"
+    },
+    {
+      "id": "G062",
+      "display_name": "Guest 062",
+      "status": "confirmed",
+      "group_id": "Family 7"
+    },
+    {
+      "id": "G019",
+      "display_name": "Guest 019",
+      "status": "confirmed"
+    },
+    {
+      "id": "G034",
+      "display_name": "Guest 034",
+      "status": "confirmed"
+    },
+    {
+      "id": "G010",
+      "display_name": "Guest 010",
+      "status": "confirmed"
+    },
+    {
+      "id": "G063",
+      "display_name": "Guest 063",
+      "status": "confirmed",
+      "group_id": "Family 7"
+    },
+    {
+      "id": "G029",
+      "display_name": "Guest 029",
+      "status": "confirmed"
+    },
+    {
+      "id": "G087",
+      "display_name": "Guest 087",
+      "status": "confirmed"
+    },
+    {
+      "id": "G064",
+      "display_name": "Guest 064",
+      "status": "confirmed"
+    },
+    {
+      "id": "G025",
+      "display_name": "Guest 025",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G036",
+      "display_name": "Guest 036",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G078",
+      "display_name": "Guest 078",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G023",
+      "display_name": "Guest 023",
+      "status": "confirmed"
+    },
+    {
+      "id": "G042",
+      "display_name": "Guest 042",
+      "status": "confirmed"
+    },
+    {
+      "id": "G018",
+      "display_name": "Guest 018",
+      "status": "confirmed"
+    },
+    {
+      "id": "G097",
+      "display_name": "Guest 097",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G045",
+      "display_name": "Guest 045",
+      "status": "confirmed"
+    },
+    {
+      "id": "G100",
+      "display_name": "Guest 100",
+      "status": "confirmed"
+    },
+    {
+      "id": "G092",
+      "display_name": "Guest 092",
+      "status": "confirmed",
+      "group_id": "Family 10"
+    },
+    {
+      "id": "G046",
+      "display_name": "Guest 046",
+      "status": "confirmed"
+    },
+    {
+      "id": "G048",
+      "display_name": "Guest 048",
+      "status": "confirmed"
+    },
+    {
+      "id": "G074",
+      "display_name": "Guest 074",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G093",
+      "display_name": "Guest 093",
+      "status": "confirmed",
+      "group_id": "Family 10"
+    },
+    {
+      "id": "G068",
+      "display_name": "Guest 068",
+      "status": "confirmed"
+    },
+    {
+      "id": "G051",
+      "display_name": "Guest 051",
+      "status": "confirmed"
+    },
+    {
+      "id": "G083",
+      "display_name": "Guest 083",
+      "status": "confirmed"
+    },
+    {
+      "id": "G005",
+      "display_name": "Guest 005",
+      "status": "confirmed"
+    },
+    {
+      "id": "G043",
+      "display_name": "Guest 043",
+      "status": "confirmed"
+    },
+    {
+      "id": "G098",
+      "display_name": "Guest 098",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G047",
+      "display_name": "Guest 047",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G026",
+      "display_name": "Guest 026",
+      "status": "confirmed"
+    },
+    {
+      "id": "G095",
+      "display_name": "Guest 095",
+      "status": "confirmed"
+    },
+    {
+      "id": "G086",
+      "display_name": "Guest 086",
+      "status": "confirmed"
+    },
+    {
+      "id": "G050",
+      "display_name": "Guest 050",
+      "status": "confirmed"
+    },
+    {
+      "id": "G055",
+      "display_name": "Guest 055",
+      "status": "confirmed"
+    },
+    {
+      "id": "G054",
+      "display_name": "Guest 054",
+      "status": "confirmed"
+    },
+    {
+      "id": "G099",
+      "display_name": "Guest 099",
+      "status": "confirmed"
+    },
+    {
+      "id": "G032",
+      "display_name": "Guest 032",
+      "status": "confirmed",
+      "group_id": "Family 4"
+    },
+    {
+      "id": "G057",
+      "display_name": "Guest 057",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G094",
+      "display_name": "Guest 094",
+      "status": "confirmed"
+    },
+    {
+      "id": "G071",
+      "display_name": "Guest 071",
+      "status": "confirmed"
+    },
+    {
+      "id": "G081",
+      "display_name": "Guest 081",
+      "status": "confirmed",
+      "requires_accessible": true
+    },
+    {
+      "id": "G037",
+      "display_name": "Guest 037",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G058",
+      "display_name": "Guest 058",
+      "status": "confirmed"
+    },
+    {
+      "id": "G065",
+      "display_name": "Guest 065",
+      "status": "confirmed"
+    },
+    {
+      "id": "G028",
+      "display_name": "Guest 028",
+      "status": "confirmed"
+    },
+    {
+      "id": "G073",
+      "display_name": "Guest 073",
+      "status": "confirmed"
+    },
+    {
+      "id": "G059",
+      "display_name": "Guest 059",
+      "status": "confirmed"
+    },
+    {
+      "id": "G009",
+      "display_name": "Guest 009",
+      "status": "confirmed"
+    },
+    {
+      "id": "G084",
+      "display_name": "Guest 084",
+      "status": "confirmed"
+    },
+    {
+      "id": "G089",
+      "display_name": "Guest 089",
+      "status": "confirmed"
+    },
+    {
+      "id": "G003",
+      "display_name": "Guest 003",
+      "status": "confirmed",
+      "group_id": "Family 1"
+    },
+    {
+      "id": "G007",
+      "display_name": "Guest 007",
+      "status": "confirmed"
+    },
+    {
+      "id": "G020",
+      "display_name": "Guest 020",
+      "status": "confirmed"
+    },
+    {
+      "id": "G040",
+      "display_name": "Guest 040",
+      "status": "confirmed"
+    },
+    {
+      "id": "G088",
+      "display_name": "Guest 088",
+      "status": "confirmed"
+    },
+    {
+      "id": "G022",
+      "display_name": "Guest 022",
+      "status": "confirmed"
+    },
+    {
+      "id": "G096",
+      "display_name": "Guest 096",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G085",
+      "display_name": "Guest 085",
+      "status": "confirmed"
+    },
+    {
+      "id": "G060",
+      "display_name": "Guest 060",
+      "status": "confirmed"
+    },
+    {
+      "id": "G038",
+      "display_name": "Guest 038",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G044",
+      "display_name": "Guest 044",
+      "status": "confirmed"
+    },
+    {
+      "id": "G016",
+      "display_name": "Guest 016",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G013",
+      "display_name": "Guest 013",
+      "status": "confirmed"
+    },
+    {
+      "id": "G027",
+      "display_name": "Guest 027",
+      "status": "confirmed"
+    },
+    {
+      "id": "G015",
+      "display_name": "Guest 015",
+      "status": "confirmed"
+    },
+    {
+      "id": "G077",
+      "display_name": "Guest 077",
+      "status": "confirmed",
+      "prefers_warm": true
+    },
+    {
+      "id": "G039",
+      "display_name": "Guest 039",
+      "status": "confirmed"
+    },
+    {
+      "id": "G030",
+      "display_name": "Guest 030",
+      "status": "confirmed"
+    },
+    {
+      "id": "G053",
+      "display_name": "Guest 053",
+      "status": "confirmed"
+    },
+    {
+      "id": "G056",
+      "display_name": "Guest 056",
+      "status": "confirmed"
+    },
+    {
+      "id": "G011",
+      "display_name": "Guest 011",
+      "status": "confirmed"
+    },
+    {
+      "id": "G090",
+      "display_name": "Guest 090",
+      "status": "confirmed"
+    },
+    {
+      "id": "G033",
+      "display_name": "Guest 033",
+      "status": "confirmed",
+      "group_id": "Family 4"
+    },
+    {
+      "id": "G080",
+      "display_name": "Guest 080",
+      "status": "confirmed",
+      "prefers_warm": true
+    }
+  ],
+  "tables": [
+    {
+      "id": "T01",
+      "zone": "warm",
+      "capacity": 10,
+      "accessible_slots": 1,
+      "available": true
+    },
+    {
+      "id": "T02",
+      "zone": "neutral",
+      "capacity": 10,
+      "accessible_slots": 0,
+      "available": true
+    },
+    {
+      "id": "T03",
+      "zone": "neutral",
+      "capacity": 10,
+      "accessible_slots": 1,
+      "available": true
+    },
+    {
+      "id": "T04",
+      "zone": "cold",
+      "capacity": 10,
+      "accessible_slots": 0,
+      "available": true
+    },
+    {
+      "id": "T05",
+      "zone": "warm",
+      "capacity": 10,
+      "accessible_slots": 1,
+      "available": true
+    },
+    {
+      "id": "T06",
+      "zone": "neutral",
+      "capacity": 10,
+      "accessible_slots": 0,
+      "available": true
+    },
+    {
+      "id": "T07",
+      "zone": "neutral",
+      "capacity": 10,
+      "accessible_slots": 1,
+      "available": true
+    },
+    {
+      "id": "T08",
+      "zone": "cold",
+      "capacity": 10,
+      "accessible_slots": 0,
+      "available": true
+    },
+    {
+      "id": "T09",
+      "zone": "warm",
+      "capacity": 10,
+      "accessible_slots": 1,
+      "available": true
+    },
+    {
+      "id": "T10",
+      "zone": "neutral",
+      "capacity": 10,
+      "accessible_slots": 0,
+      "available": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "zone-T01",
+      "type": "allowed_zone",
+      "guest_ids": [
+        "G001"
+      ],
+      "zone": "warm"
+    },
+    {
+      "id": "pair-T02",
+      "type": "together",
+      "guest_ids": [
+        "G019",
+        "G020"
+      ]
+    },
+    {
+      "id": "apart-T03",
+      "type": "separate",
+      "guest_ids": [
+        "G025",
+        "G020"
+      ]
+    },
+    {
+      "id": "pair-T04",
+      "type": "together",
+      "guest_ids": [
+        "G039",
+        "G040"
+      ]
+    },
+    {
+      "id": "zone-T04",
+      "type": "allowed_zone",
+      "guest_ids": [
+        "G031"
+      ],
+      "zone": "cold"
+    },
+    {
+      "id": "apart-T05",
+      "type": "separate",
+      "guest_ids": [
+        "G045",
+        "G040"
+      ]
+    },
+    {
+      "id": "pair-T06",
+      "type": "together",
+      "guest_ids": [
+        "G059",
+        "G060"
+      ]
+    },
+    {
+      "id": "zone-T07",
+      "type": "allowed_zone",
+      "guest_ids": [
+        "G061"
+      ],
+      "zone": "neutral"
+    },
+    {
+      "id": "apart-T07",
+      "type": "separate",
+      "guest_ids": [
+        "G065",
+        "G060"
+      ]
+    },
+    {
+      "id": "pair-T08",
+      "type": "together",
+      "guest_ids": [
+        "G079",
+        "G080"
+      ]
+    },
+    {
+      "id": "apart-T09",
+      "type": "separate",
+      "guest_ids": [
+        "G085",
+        "G080"
+      ]
+    },
+    {
+      "id": "pair-T10",
+      "type": "together",
+      "guest_ids": [
+        "G099",
+        "G100"
+      ]
+    },
+    {
+      "id": "zone-T10",
+      "type": "allowed_zone",
+      "guest_ids": [
+        "G091"
+      ],
+      "zone": "neutral"
+    }
+  ]
+}

@@ -51,12 +51,12 @@ def heater_failure(event, plan):
     }
 
 
-def large_event(seed=SEED):
+def large_event(seed=SEED, *, table_count=40):
     """Generate from a feasible seating witness and withhold that witness from CP-SAT."""
     rng = Random(seed)
     guests, tables, rules = [], [], []
     witness = {}
-    for i in range(40):
+    for i in range(table_count):
         tid = f"T{i + 1:02d}"
         zone = ("warm", "neutral", "neutral", "cold")[i % 4]
         tables.append({"id": tid, "zone": zone, "capacity": 10,
@@ -84,6 +84,25 @@ def large_event(seed=SEED):
     return {"input_revision": 1, "guests": guests, "tables": tables, "rules": rules}, witness
 
 
+def spare_hall():
+    event = heater()
+    event["tables"].append({**event["tables"][-1], "id": "N3"})
+    return event
+
+
+def hold_back(full):
+    """Remove the late guests and every rule that mentions one of them."""
+    late = set(json.loads((ROOT / "late-ids.json").read_text(encoding="utf-8")))
+    return {
+        **full,
+        "guests": [g for g in full["guests"] if g["id"] not in late],
+        "rules": [r for r in full["rules"] if late.isdisjoint(r["guest_ids"])],
+    }
+
+
 if __name__ == "__main__":
-    for file, event in [("heater-40.json", heater()), ("guests-400.json", large_event()[0])]:
+    for file, event in [
+        ("heater-40.json", heater()), ("guests-400.json", large_event()[0]),
+        ("guests-100.json", large_event(table_count=10)[0]),
+    ]:
         (ROOT / file).write_text(json.dumps(event, indent=2) + "\n", encoding="utf-8")

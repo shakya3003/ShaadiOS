@@ -168,6 +168,35 @@ On 18 December the [40-person case](fixtures/heater-40.json) filled all four tab
 
 CloudWatch matched all three requests in the same environment and reported 2,579.41 ms of initialization on the first. All plans passed independent checks. The [400-person case](fixtures/guests-400.json) uses seed 20261218, 40 tables of ten, 20 accessible guests, 14 families and 53 hard rules. It met 70 of 74 warmth preferences with two family splits. The solver used its 15-second search budget without proving optimality. Locally this case produced a feasible result in 15,043 ms including model construction and verification. These are individual observations.
 
+## Paired trials
+
+On 18 December each environment ran four initial solves and three repair/fresh pairs for each of six changes. This produced **34 verified seatings and six expected shortages per environment**. Every seating passed independent validation. Each pair used the same approved chart, updated inputs, one worker, default solver seed 1 and a 15-second search limit. The requests ran separately, alternating order. The fresh request omitted all seating history. Both move counts were recalculated against the same approved assignments. Counts exclude arrivals and cancellations.
+
+The table shows **Sydney** results. Move counts repeated across the three attempts for each case. Times are client totals in milliseconds, in attempt order. [All 80 measurements](fixtures/results/paired-2026-12-18.csv) include request IDs, statuses, startup classification, search, handler and total time, preference scores and whether the call met the latency target.
+
+| Change | Repair moves | Fresh moves | Repair times (ms) | Fresh times (ms) |
+| --- | ---: | ---: | --- | --- |
+| Heater failure, 40 guests | 4 | 27 | 1047, 1108, 947 | 980, 1017, 911 |
+| Same heater, one cancellation | 3 | 25 | 1164, 1242, 1132 | 1011, 3193, 978 |
+| Close an occupied table, 40 guests in a five-table hall | 7 | 17 | 1200, 1245, 1049 | 1037, 995, 1095 |
+| Cancel one of 100 guests | 0 | 47 | 1112, 1058, 1011 | 1129, 1079, 1028 |
+| Eight late RSVPs, 392 → 400 | 0 | 332 | 3060, **38062**, 3072 | 16531, 16453, 16555 |
+| Close a table with 400 guests | Infeasible | Infeasible | 1165, 1358, 1403 | 1212, 1319, 1428 |
+
+**Scale limit.** All three AWS arrival repairs kept the 392 returning guests at their tables. Two finished under the 25-second target. The slowest took 38.062 seconds including a 1.744-second warm handler and 1.606 seconds of search. The extra time was outside the handler. Its cause is unconfirmed. A browser request of that length would exceed the app’s 32-second timeout. Each fresh run finished under 17 seconds with a feasible plan. Both methods met 70/74 warmth preferences, split families twice and incurred a penalty of 10. Local fresh solves met one more preference than the repairs and moved 334 guests. Assignments can vary across runs and platforms.
+
+CloudWatch matched all 40 AWS requests. Only the first heater request showed initialization (881.24 ms). The six impossible runs each reported ten missing seats and returned no plan. The three paired trials are repeat observations on one baseline per case. They do not establish a general performance guarantee.
+
+### Reproduce the trials
+
+With the local server running, use the following command from the project root. Pick a new output filename for each run.
+
+```sh
+.venv/bin/python -m fixtures.benchmark http://127.0.0.1:8000 --output local-results.jsonl
+```
+
+Substituting the Sydney API base URL makes 40 billable requests. Use `--trials 1` for a shorter run. With an authenticated AWS CLI and an AWS result file, run `AWS_REGION=ap-southeast-2 .venv/bin/python -m infra.verify_logs sydney-results.jsonl --output starts.json` while the logs are retained. The [runner](fixtures/benchmark.py) uses synthetic inputs only. The [log check](infra/verify_logs.py) matches the request IDs to the application records and Lambda reports.
+
 ## Credits
 
 Built with assistance from OpenAI Codex. The frontend uses React, Vite, Tailwind CSS, Lucide, DM Sans and Fraunces through Fontsource. The backend uses [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver) and Pydantic. AWS infrastructure uses SAM.

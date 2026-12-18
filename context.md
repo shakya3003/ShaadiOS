@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 18 December 2026 · Day 3 save, restore and export verified locally · Next is paired benchmarking**
+**Handoff · 18 December 2026 · Day 3 paired benchmarks verified · Next is hosted release testing**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -68,7 +68,11 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Local checks** — 73 frontend tests, TypeScript and Vite passed. Cases include quoted names, line breaks, full-width formula prefixes, corrupt saves, blocked storage and stale tabs. Chrome downloaded the exact 40 approved rows while a rename draft was open. Refresh restored approved version 2, the unchanged usher list and editable rename. It cleared the draft. Cancelling reset kept the event and confirmed reset survived another reload.
 
-**Limits and next task** — Run the Day 3 benchmark scenarios with paired repair and fresh requests on the same updated inputs. Publish and test the new UI in the following release task. The currently hosted Day 2 build still loses the event on refresh. Saves are per browser and origin. Use one tab and synthetic aliases.
+**Day 3 · Seeded benchmarks** — [The runner](fixtures/benchmark.py) used [generated scenarios](fixtures/scenarios.py) with three independent request pairs for each change and one approved baseline per scenario. [The planner samples](frontend/src/samples.ts) include the five-table hall, the mixed 100-person fixture and a 392-person event. The latter can restore the eight [held-out IDs](fixtures/late-ids.json) and two dependent rules only on the exact original fixture.
+
+**Verified results** — [Raw data](fixtures/results/paired-2026-12-18.csv) and [timings](README.md#paired-trials) cover 40 requests over loopback and 40 in Sydney. Each yielded 34 verified plans and six ten-seat shortages. All 40 AWS request IDs matched [CloudWatch](infra/verify_logs.py), with one cold start. The full heater repairs moved four versus 27 for a fresh solve in Sydney. All three AWS late-RSVP repairs moved zero versus 332 and met 70/74 warmth preferences. Two took about three seconds. One took 38.062 seconds end to end with a warm 1.744-second handler, exceeding the 25-second target. No search timeout required a solver change. The delay was outside Lambda’s handler and its cause is unconfirmed. Keep the 40-person case live and record a 400-guest run with the latency caveat. All 62 backend, six infrastructure and 74 frontend tests, type checking and Vite passed.
+
+**Limits and next task** — Publish and run the Day 3 release checks, including a hosted late-RSVP test. The new UI is local until publishing. A slow response could reach the browser timeout. Confirm the approved chart survives errors, refresh and export. No P1 work before the P0 release gate.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 

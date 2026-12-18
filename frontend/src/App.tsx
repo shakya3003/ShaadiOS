@@ -14,7 +14,7 @@ import { changes } from './changes'
 import { downloadCsv } from './csv'
 import { useStoredWorkspace } from './useStoredWorkspace'
 import { confirmed, openSeats, type SeatingEvent } from './domain'
-import { samples } from './samples'
+import { samples, withLateGuests } from './samples'
 import { canApprove, requestData, ticketFor } from './workspace'
 
 export default function App() {
@@ -81,6 +81,7 @@ export default function App() {
   )
   const ready = confirmed(event).length > 0 && event.tables.length > 0
   const warmTable = approved && event.tables.find(t => t.id === selected && t.zone === 'warm' && t.available)
+  const late = approved && !edited && withLateGuests(index, event)
   if (usher && approved?.plan.moved_guests.length) {
     return <UsherList approved={approved} close={() => setUsher(false)} />
   }
@@ -128,6 +129,9 @@ export default function App() {
             </div>
           </div>
           <div className="actions">
+            {late && <button className="primary" onClick={() => change(late)}>
+              <UsersRound />Add {late.guests.length - event.guests.length} late RSVPs
+            </button>}
             {approved && <button className="secondary" onClick={() => {
               try { downloadCsv(approved); setExportFailed(false) }
               catch { setExportFailed(true) }
