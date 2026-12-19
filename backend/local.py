@@ -1,6 +1,8 @@
 """Loopback HTTP server for development without Docker or an AWS account."""
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import os
+from time import perf_counter
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -13,7 +15,7 @@ class LocalHandler(BaseHTTPRequestHandler):
         # The Lambda adapter logs a request ID. Avoid recording raw URLs.
         pass
 
-    def read_body(self) -> bytes:
+    def read_body(self, limit: int = MAX_BODY_BYTES) -> bytes:
         lengths = self.headers.get_all("Content-Length", [])
         if len(lengths) != 1 or "Transfer-Encoding" in self.headers:
             raise InvalidRequest("body", "Specify a single Content-Length.")
@@ -21,12 +23,22 @@ class LocalHandler(BaseHTTPRequestHandler):
         if not length.isascii() or not length.isdecimal() or len(length) > 20:
             raise InvalidRequest("body", "Invalid Content-Length.")
         size = int(length)
-        if size > MAX_BODY_BYTES:
-            raise InvalidRequest("body", SIZE_ERROR)
+        if size > limit:
+            raise InvalidRequest("body", SIZE_ERROR if limit == MAX_BODY_BYTES else "Request too large.")
         body = self.rfile.read(size)
         if len(body) != size:
             raise InvalidRequest("body", "Incomplete request body.")
         return body
+
+    def suggest_rules(self, request_id: str):
+        from .bedrock_rules import MAX_BYTES, suggest
+
+        if (self.headers.get_all("Origin") != ["http://127.0.0.1:5177"]
+                or self.headers.get_content_type() != "application/json"):
+            return json_response(request_id, 403, {"error": "Use the local planner."})
+        started = perf_counter()
+        status, result = suggest(self.read_body(MAX_BYTES))
+        return json_response(request_id, status, result, round((perf_counter() - started) * 1000))
 
     def handle_route(self):
         path = urlsplit(self.path).path
@@ -36,9 +48,12 @@ class LocalHandler(BaseHTTPRequestHandler):
             "requestContext": {"requestId": request_id},
         }
         try:
-            if event["routeKey"] == "POST /optimize":
-                event["body"] = self.read_body()
-            response = lambda_handler(event, None)
+            if event["routeKey"] == "POST /suggest-rules" and os.getenv("VITE_BEDROCK_RULES") == "true":
+                response = self.suggest_rules(request_id)
+            else:
+                if event["routeKey"] == "POST /optimize":
+                    event["body"] = self.read_body()
+                response = lambda_handler(event, None)
         except InvalidRequest as exc:
             response = json_response(request_id, 422, {"error": str(exc), "field": exc.field})
         body = response["body"].encode()

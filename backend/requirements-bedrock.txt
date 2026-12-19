@@ -1,0 +1,2 @@
+# Local development only. The public API and ordinary make dev do not use Bedrock.
+boto3[crt]==1.44.5

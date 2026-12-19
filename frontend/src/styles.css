@@ -29,7 +29,7 @@ button { justify-content: center; line-height: 1.3; font-weight: 600; }
 button:enabled, select, input[type=checkbox] { cursor: pointer; }
 button, input, select { transition: color .16s, background-color .16s, border-color .16s, box-shadow .16s; }
 button:disabled { cursor: default; opacity: .65; }
-button:focus-visible, input:focus-visible, select:focus-visible, .sample:focus-within, .search:focus-within {
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .sample:focus-within, .search:focus-within {
   outline: 3px solid #b46635; outline-offset: 3px;
 }
 svg.lucide { flex: none; width: 18px; height: 18px; stroke-width: 1.8; }
@@ -178,7 +178,7 @@ nav button[aria-current], nav button:hover { background: #f7e9e6; color: var(--c
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .stack label, .field { color: #574744; font-size: 14px; font-weight: 600; }
 .stack label:not(.check) { display: grid; gap: 6px; min-width: 0; }
-.stack input:not([type=checkbox]), .stack select, .field {
+.stack input:not([type=checkbox]), .stack select, .stack textarea, .field {
   background: white; border: 1px solid #dbd1c7; padding: 10px 12px; border-radius: 9px;
   font: 450 15px/1.5 var(--font-sans); color: var(--ink); min-width: 0; max-width: 100%;
 }
@@ -229,6 +229,26 @@ nav button[aria-current], nav button:hover { background: #f7e9e6; color: var(--c
 .rule:last-child { border: 0; }
 .rule p { font-size: 14px; margin-top: 3px; }
 .rule .avatar { width: 42px; height: 42px; }
+.stack textarea { resize: vertical; min-height: 105px; }
+.stack textarea::placeholder { color: var(--quiet); }
+#rule-help span:last-child { flex: none; white-space: nowrap; }
+.example-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.example-actions button { font-size: 13px; padding: 8px 11px; }
+.phrase-help summary { color: var(--color-wine); font-size: 14px; font-weight: 600; cursor: pointer; padding: 7px 0; }
+.phrase-help .rule-phrases + .rule-phrases { margin-top: 6px; }
+.rule-phrases { background: #faf2e6; padding: 12px 15px; border-radius: 10px; white-space: pre-line; font-size: 14px; }
+.proposed .rule { padding-block: 12px; gap: 10px; flex-wrap: nowrap; }
+.proposed .rule .grow { flex-basis: auto; }
+.proposed .rule .phase { flex: none; margin: 0; }
+.proposed .rule .avatar { width: 34px; height: 34px; margin: 0; }
+@media (max-width: 390px) {
+  .proposed .rule .avatar { display: none; }
+  .actions.rule-confirm, .example-actions { gap: 6px; flex-wrap: nowrap; }
+  .actions.rule-confirm button { font-size: 13px; }
+  .rule-confirm .primary, .rule-confirm .secondary { padding-inline: 7px; }
+  .rule-confirm .primary svg { display: none; }
+  .example-actions button { padding-inline: 7px; }
+}
 @media (max-width: 580px) {
   .rules { padding-inline: 14px; }
   .rule { gap: 4px; flex-wrap: wrap; }

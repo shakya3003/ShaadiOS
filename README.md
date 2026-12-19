@@ -12,6 +12,20 @@ ShaadiOS helps an organizer seat guests at a winter wedding and review who needs
 4. Choose **Compare fresh plan** to run a second solve from scratch. Both move counts are relative to the same approved version. The chart still shows that approval. **Discard changes** restores it, while **Approve repair** makes the repair version 2.
 5. Open **Usher list** to see approved moves by departure table. This list appears only when the latest approval moved someone. **Export v2 CSV** downloads the approved guest IDs, aliases, tables and version.
 
+### Describe required rules
+
+In **Winter reception**, open **Rules → Describe rules**. Try either example or enter one short sentence per rule. These pairs of English and Hinglish instructions give the same results.
+
+| English | Hinglish | Required rule |
+| --- | --- | --- |
+| Keep Meera and Ishan together. | Meera aur Ishan ko saath bithao. | Share a table |
+| Don’t seat Zara and Noor together. | Zara aur Noor ko alag bithao. | Use different tables |
+| Rohan needs a warm table. | Rohan ko warm table chahiye. | Warm tables only |
+
+Select **Preview rules** and check the names, guest IDs and meaning. **Add 3 rules** saves the new rules together. **Back to edit** keeps your wording and **Cancel** leaves the event untouched. On **Seating plan**, choose **Generate plan** or **Preview repair** separately. The original approved chart stays in place until you approve another plan.
+
+The published planner [matches common phrases in the browser](frontend/src/instructions.ts). Use up to eight instructions and 500 characters in total. Use a guest ID such as `#meera` for a shared name. A required zone can be warm, neutral or cold. Use **Guests** for a warmth preference and **Add rule** for manual entry. If any instruction is unclear or conflicts with an existing rule, correct it before saving. Repeated and existing rules are marked and skipped. Only confirmed rules enter the event. The app does not store the instructions or send them to the solver.
+
 ### More scenarios
 
 - **Late RSVPs** starts with 392 guests. Generate and approve the unchanged sample, select **Add 8 late RSVPs** and preview a repair. The shortcut restores the eight guests and their two dependent rules. Compare to a fresh solve. After approving, close T02 to demonstrate a shortage of ten seats. The prior approval remains exportable.
@@ -43,6 +57,21 @@ If frontend dependencies are already installed, use `make setup-python` to finis
 | `make build` | Type-check the frontend and build `frontend/dist/`. |
 | `make check` | Run tests and build. Run `make setup-python` separately to verify native solver dependencies. |
 | `make cloudshell` | Create `shaadios-aws.zip` from an explicit list of runtime, deployment and synthetic fixture files. Requires `zip`. No AWS calls. |
+
+### Optional Bedrock suggestions
+
+The public planner and ordinary `make dev` use the browser parser. The [optional adapter](backend/bedrock_rules.py) runs only on the loopback development server. On 19 December 2026, Sydney listed Nova Lite, Micro and Pro but the account returned `NOT_AUTHORIZED` for all three. The successful model response was simulated in tests. No live inference was performed.
+
+To try this on an authorized account, use a local AWS profile with permission to check [model availability](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_GetFoundationModelAvailability.html), [invocation logging](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_GetModelInvocationLoggingConfiguration.html) and [invoke Nova Lite](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) in Sydney. After `make setup`, run
+
+```sh
+.venv/bin/python -m pip install -r backend/requirements-bedrock.txt
+VITE_BEDROCK_RULES=true make dev
+```
+
+Open the [local planner](http://127.0.0.1:5177/) and select **Try Amazon Bedrock** in **Describe rules** before previewing. For example, try “Have Meera share a table with Ishan.” Matched guests become numbered placeholders. The server accepts only a limited vocabulary and checks access and text logging before sending phrases to `amazon.nova-lite-v1:0`. Use synthetic data only. Model output can classify each phrase as a pair rule or a zone. Guest IDs are resolved in the browser and only CP-SAT assigns tables. If verification fails, check the wording and retry locally.
+
+The adapter allows one request at a time, 20 attempts per server process and 128 output tokens per call. The [Sydney price list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/ap-southeast-2/index.json) showed $0.000063 per 1,000 input tokens and $0.000252 per 1,000 output tokens for Nova Lite on 18 December. Credit eligibility could not be confirmed. Restarting the process resets the attempt count.
 
 ## Guest import
 
@@ -224,6 +253,12 @@ On 18 December [Amplify](https://main.dd6uwc3os1fif.amplifyapp.com) job 3 served
 
 These are single browser observations. The [paired trials](#paired-trials) include a slow 38.062-second request. The [release checks](infra/release.py) separately verified the gateway throttle, CORS, six HTTP responses including oversized input and the corresponding CloudWatch records.
 
+### Hosted rule review
+
+On 19 December, Amplify job 4 served the verified [browser build](https://main.dd6uwc3os1fif.amplifyapp.com). Signed-out Chrome previewed English and Hinglish, rejected a conflict, then added three rules in one edit and skipped two duplicates. The initial plan seated 40 guests and satisfied all three new rules. After approval and reload, a new pair rule required two moves. Discard restored version 1. Both solves were optimal with zero hard violations.
+
+CloudWatch matched the initial request `Inuk7iwkSwMEJcA=` (85 ms) and the repair `InulEhxzSwMEK-A=` (11 ms). These are warm Lambda handler durations. The browser sent no model requests. A separate preview of eight rules on the 400-guest sample worked at 320 px and cancelled without contacting the solver.
+
 ## Credits
 
-Built with assistance from OpenAI Codex. The frontend uses React, Vite, Tailwind CSS, Lucide, DM Sans and Fraunces through Fontsource. The backend uses [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver) and Pydantic. AWS infrastructure uses SAM.
+Built with assistance from OpenAI Codex. The frontend uses React, Vite, Tailwind CSS, Lucide, DM Sans and Fraunces through Fontsource. The backend uses [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver) and Pydantic. The optional local Bedrock adapter uses Boto3. AWS infrastructure uses SAM.

@@ -342,3 +342,36 @@ it('dropping a solved draft by switching samples cannot resurrect it on refresh'
   expect(screen.queryByText('Approve repair')).toBeNull()
   expect(screen.queryByText('Export v1 CSV')).toBeNull()
 })
+
+it('keeps a draft through rule preview and drops it only on a confirmed edit, preserving the approval', async () => {
+  const fetch = await review()
+  const before = JSON.parse(localStorage.getItem(storageKey)!)
+  const phrase = 'Meera aur Ishan ko saath bithao.'
+  const describe = () => {
+    click('Rules')
+    click('Describe rules')
+    fireEvent.change(screen.getByLabelText('Seating instructions'), { target: { value: phrase } })
+    click('Preview rules')
+  }
+  describe()
+  expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual(before)
+  click('Cancel')
+  click('Return to plan')
+  expect(button('Approve repair')).toBeTruthy()
+  describe()
+  click('Add 1 rule')
+  expect(fetch).toHaveBeenCalledTimes(3)
+  const saved = localStorage.getItem(storageKey)!
+  const after = JSON.parse(saved)
+  expect(saved).not.toContain(phrase)
+  expect(after.approved).toEqual(before.approved)
+  expect(after.event.input_revision).toBe(before.event.input_revision + 1)
+  expect(after.event.rules).toHaveLength(3)
+  click('Return to plan')
+  checkOriginal()
+  expect(screen.queryByText('Approve repair')).toBeNull()
+  expect(button('Preview repair')).toBeTruthy()
+  click('Discard changes')
+  expect(JSON.parse(localStorage.getItem(storageKey)!).event.rules).toEqual(before.approved.event.rules)
+  checkOriginal()
+})
