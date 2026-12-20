@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 20 December 2026 · Final checks passed · Submission write-up next**
+**Handoff · 20 December 2026 · README and write-up complete · Demo production next**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -92,7 +92,9 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Release verification · 20 December** — A fresh local clone of the frozen application passed `make setup` using `npm_config_cache="$PWD/.cache/npm"` after a permission error in the default npm cache. `make check` passed 270 tests, type checking and build. npm reported zero production advisories. All ten assets rebuilt with the public API URL matched the Amplify 5 package byte for byte. The signed-out rehearsal exercised six live solver requests, including the expected shortage. All six matched the permitted log fields and warm Lambda reports. Checked Git integrity, 100 files, nine Git snapshots and production assets for credential and workstation patterns.
 
-**Limits and next task** — Next finish the README and write-up, prepare the narrated video and check the submission links. Live Bedrock access remains optional and unavailable. Registration and check-in remain unverified.
+**Submission documents · 20 December** — [The short write-up](SUBMISSION.md) covers the organizer’s problem, observed move counts, AWS, limitations and AI assistance. [README](README.md) includes the architecture, setup, fallback npm cache, dependency licenses and six measured outcomes from the rehearsal. All 187 relative links and 17 deployment archive files verified. No app code changed.
+
+**Limits and next task** — Next finish and validate the narrated demo, publish the project and verify all links before submission. Live Bedrock access remains optional and unavailable. Registration and check-in remain unverified.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 

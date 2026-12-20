@@ -4,6 +4,10 @@ ShaadiOS helps an organizer seat guests at a winter wedding and review who needs
 
 [Open the synthetic wedding planner](https://main.dd6uwc3os1fif.amplifyapp.com) · [API health](https://a9wo68xts7.execute-api.ap-southeast-2.amazonaws.com/health). Choose a sample, generate a seating plan and select a table to see its occupants. The solver runs in Sydney. Use synthetic aliases only.
 
+**In one full-room test the repair moved 4 people and a fresh solve moved 27.** Both met the same hard requirements and 8 of 17 warmth preferences. The organizer sees exactly who would move, what changed and why four moves were unavoidable in that case.
+
+[Short write-up](SUBMISSION.md) · [Try the heater failure](#try-an-approval) · [Set your own guest count](#custom-seating) · [Run locally](#run-locally) · [Recorded results](#recorded-results)
+
 ## Custom seating
 
 Open **Seating plan → Custom setup**. Choose **New guest list**, set 23 guests and eight seats per table, and the planner suggests three tables with one spare seat. **Fit exactly** changes the last table to seven. Set any individual size directly, for example 6, 8 and 10 for 24 guests. Capacity is a maximum. The planner accepts 1–400 confirmed guests and up to 50 tables. Select **Create setup** and **Generate plan** to seat them. Give the numbered placeholders synthetic aliases under **Guests**. A new list replaces saved work after confirmation.
@@ -54,6 +58,8 @@ make dev
 
 Open [the planner](http://127.0.0.1:5177/), generate a plan for Winter reception and search for Asha. Vite proxies `/api` to the [loopback API](http://127.0.0.1:8000/health). Stop both servers with Ctrl+C. Local development needs no AWS credentials.
 
+If npm cannot write to your shared cache, run `npm_config_cache="$PWD/.cache/npm" make setup` from the project root. This uses a cache inside the ignored project directory.
+
 If frontend dependencies are already installed, use `make setup-python` to finish the Python setup. It installs the pinned packages in `.venv`, checks dependencies, parses the sample with Pydantic and solves a one-variable CP-SAT test.
 
 | Command | Purpose |
@@ -90,6 +96,24 @@ guest_id,display_name,group_id,status,requires_accessible,prefers_warm
 ```
 
 Only `guest_id` (also accepted as `id`) and `display_name` are required. Omit the status column to confirm everyone. Otherwise use `confirmed` or `cancelled`. Blank flags default to false. Invalid rows block the entire import. Guest IDs stay stable during edits. Cancelling a guest deactivates their rules and keeps them available for reinstatement.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    H[Amplify Hosting] -->|React app| B[Browser]
+    B <-->|HTTPS JSON| A[API Gateway HTTP API]
+    A <--> L["Lambda · CP-SAT and validator"]
+    E[Private ECR image] --> L
+    L -->|Request ID, status, timing| C[CloudWatch]
+    B <-->|Inputs and approved plan| S[localStorage]
+```
+
+The browser keeps each draft separate from the approved chart. The Python [solver](backend/solver.py) gives one additional move a higher cost than the entire range of soft penalties. Among equally stable solutions, it favors warmth and fewer family splits. The [independent validator](backend/validator.py) checks capacity, accessibility, zones, required pairs and attendance, and recomputes moves and preference costs. A feasible result can still have room for improvement.
+
+## Limits
+
+This public demo has a single event per browser origin, synthetic data, no sign-in and no cross-device sync. Assignments are to tables. Capacity can exceed attendance. Use the roster for tables larger than 12. The English and Hinglish parser recognizes a limited set of phrases. Solve times vary with rules, network conditions and cold starts. The [paired trials](#paired-trials) include a 38.062-second round trip.
 
 ## Project layout
 
@@ -269,6 +293,25 @@ CloudWatch matched the initial request `Inuk7iwkSwMEJcA=` (85 ms) and the repair
 
 On 20 December, Amplify job 5 served the verified [custom seating](#custom-seating) build. Signed-out Chrome ran nine requests from one guest to 400 guests at 50 tables. All returned optimal plans with zero hard violations. Changing 8, 8, 7 to 6, 8, 9 moved two of 23 guests. Adding two guests and two seats to a separate 24-person plan moved nobody. Cancelling one RSVP also moved nobody. All nine IDs matched the expected CloudWatch fields. The 400-person custom run took 1,872 ms in the warm handler. This synthetic list had no special rules.
 
+## Recorded results
+
+On 20 December, signed-out Chrome used Amplify job 5 and the Sydney solver. The six requests below matched CloudWatch reports from warm Lambda executions. Browser measurements run from the scripted click through response parsing. Reproducing a case may yield different valid assignments or timings.
+
+| Case | Observed result | Browser | Handler | Request ID |
+| --- | --- | ---: | ---: | --- |
+| Winter reception | 40 seated, 17/17 warmth | 1.02 s | 11 ms | `IrEKMhhySwMEMIA=` |
+| Heater failure | 4 move, 36 stay, 8/17 warmth | 508 ms | 10 ms | `IrEMfiTwSwMEM2A=` |
+| Fresh solve of same edit | 27 move, 8/17 warmth | 278 ms | 8 ms | `IrEM6iodSwMEMcQ=` |
+| Late RSVPs baseline | 392 seated, feasible | 15.83 s | 15,122 ms | `IrEO_i1kSwMEMPw=` |
+| Eight arrivals | 400 seated, zero moves | 2.36 s | 1,785 ms | `IrESbjsYywMEMjA=` |
+| Close T02 | 10 seats short, v2 still exported | 484 ms | 1 ms | `IrEUki-WywMEMIA=` |
+
+A clean checkout passed 70 backend, 8 infrastructure and 192 frontend tests with `make check`. Rebuilding with the production API URL reproduced all ten published assets.
+
 ## Credits
 
-Built with assistance from OpenAI Codex. The frontend uses React, Vite, Tailwind CSS, Lucide, DM Sans and Fraunces through Fontsource. The backend uses [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver) and Pydantic. The optional local Bedrock adapter uses Boto3. AWS infrastructure uses SAM.
+OpenAI Codex assisted with implementation, tests, documentation, deployment and recording preparation. The demo uses synthetic guest data. The public application uses a browser parser for suggestions and CP-SAT for all seating decisions.
+
+- React, Vite, Tailwind CSS, Vitest and Pydantic use MIT licenses. TypeScript and [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver) use Apache 2.0.
+- Lucide icons use ISC with MIT-licensed Feather portions. DM Sans and Fraunces are bundled through Fontsource under the SIL Open Font License 1.1.
+- Infrastructure uses AWS SAM. The optional local Bedrock adapter uses Boto3. See the [frontend lockfile](frontend/package-lock.json), [solver dependencies](backend/requirements.txt) and [optional dependencies](backend/requirements-bedrock.txt) for package versions.
