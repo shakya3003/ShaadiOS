@@ -16,4 +16,4 @@ AWS Amplify serves the React planner. Organizers can import CSVs, vary table siz
 
 The demo uses synthetic guests and one event per browser. Solve times vary. The recorded 400-person repair took 2.36 seconds from the browser, and a previous trial took 38.06 seconds. [Reproduction steps and measurements](README.md) include both cases.
 
-Built with OpenAI Codex for coding, tests, documentation and demo preparation. The public rule parser uses local phrase matching. The optional Bedrock integration was tested with simulated responses only.
+Built with OpenAI Codex for coding, tests, documentation and demo preparation. The video uses Kokoro synthetic narration. The public rule parser uses local phrase matching. The optional Bedrock integration was tested with simulated responses only.

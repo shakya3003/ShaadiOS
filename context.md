@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 20 December 2026 · README and write-up complete · Demo production next**
+**Handoff · 20 December 2026 · Narrated demo verified locally · YouTube and submission pending**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -94,7 +94,9 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Submission documents · 20 December** — [The short write-up](SUBMISSION.md) covers the organizer’s problem, observed move counts, AWS, limitations and AI assistance. [README](README.md) includes the architecture, setup, fallback npm cache, dependency licenses and six measured outcomes from the rehearsal. All 187 relative links and 17 deployment archive files verified. No app code changed.
 
-**Limits and next task** — Next finish and validate the narrated demo, publish the project and verify all links before submission. Live Bedrock access remains optional and unavailable. Registration and check-in remain unverified.
+**Demo production · 20 December** — [Recorded comparison](docs/heater-repair.png) shows the two measured plans. The untracked local submission folder `.cache/submission/` contains `ShaadiOS.mp4` and captions `ShaadiOS.srt`. The 2:26 H.264/AAC recording with 25 caption cues decoded fully at 1920 × 1080. Inspected sampled frames. It uses the signed-out recording, close-ups and Kokoro narration. The CloudWatch summary shows only matching safe fields.
+
+**Limits and next task** — Verify the public repository and hosted application signed out. Upload the video to an authorized YouTube channel, check signed-out playback and submit with [the short write-up](SUBMISSION.md). Save the event confirmation. Registration and check-in are unverified. Live Bedrock remains optional.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 

@@ -6,7 +6,7 @@
 
 The [organizer’s brief](https://www.wemakedevs.org/aws/winter) already suggests wedding seating and late RSVPs. Our contribution is to **explain why a repair needs a certain number of moves**, show the comfort trade-off and give the organizer a short list to act on. The heater failure is a manual zone edit. It uses the AWS solver, approval flow and table grid already in the PRD.
 
-Use the [PRD](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md) for scope, [context.md](context.md) for the handoff and [README.md](README.md) for setup. **P0, browser rule review and custom seating are deployed and verified. README and write-up complete · Demo production next.** The [hosted planner](https://main.dd6uwc3os1fif.amplifyapp.com) generates and approves plans, keeps the approved chart through edits and rejects late responses. Sydney also verified the eight-guest closure, the 40-guest heater swap and one feasible 400-guest solve. See [measurements](README.md#first-scale-checks). Acceptance counts below are targets unless marked verified.
+Use the [PRD](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md) for scope, [context.md](context.md) for the handoff and [README.md](README.md) for setup. **P0, browser rule review and custom seating are deployed and verified. Final checks and write-up complete. Narrated demo ready for upload.** The [hosted planner](https://main.dd6uwc3os1fif.amplifyapp.com) generates and approves plans, keeps the approved chart through edits and rejects late responses. Sydney also verified the eight-guest closure, the 40-guest heater swap and one feasible 400-guest solve. See [measurements](README.md#first-scale-checks). Acceptance counts below are targets unless marked verified.
 
 | Day | Finish line |
 | --- | --- |
@@ -93,7 +93,7 @@ A and E need accessible seating. B must sit in the warm zone with A. C and G mus
 
 - [x] **1.5 h** — Test from a clean browser and a clean checkout. Run the final regression suite. Check the hosted URL, AWS logs, public files and Git history for secrets. **Verified 20 Dec.** Clean install and 270 tests passed. All 10 rebuilt assets matched job 5. All six signed-out recording requests matched the Sydney logs. Project files and nine Git snapshots passed the pattern check.
 - [x] **1.5 h** — Finish the README and short write-up with the user problem, reproducible setup, architecture, actual results, limitations, licenses, credits and AI tools used. **Verified 20 Dec.** Added the [write-up](SUBMISSION.md), reproducible checkout instructions, diagram, observed results, limitations, dependency license details and credits.
-- [ ] **2.5 h** — Record and upload a public or unlisted YouTube video. Aim for 2:50. Keep the backup until upload and playback work.
+- [ ] **2.5 h** — Record and upload a public or unlisted YouTube video. Aim for 2:50. Keep the backup until upload and playback work. **Partially complete, 20 Dec.** The 2:26 narrated 1080p video and subtitles passed local checks. YouTube upload and signed-out playback remain open.
 - [ ] **1.5 h** — Test repo, demo and video links signed out. Submit the public repo, video and write-up on the event form and save confirmation. The [official deadline](https://www.wemakedevs.org/aws/winter) is midnight at the end of Sunday IST. Keep the last four hours as contingency.
 
 ## AWS deployment

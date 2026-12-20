@@ -8,6 +8,8 @@ ShaadiOS helps an organizer seat guests at a winter wedding and review who needs
 
 [Short write-up](SUBMISSION.md) · [Try the heater failure](#try-an-approval) · [Set your own guest count](#custom-seating) · [Run locally](#run-locally) · [Recorded results](#recorded-results)
 
+![Recorded comparison of four moves in the repair and 27 in the fresh plan](docs/heater-repair.png)
+
 ## Custom seating
 
 Open **Seating plan → Custom setup**. Choose **New guest list**, set 23 guests and eight seats per table, and the planner suggests three tables with one spare seat. **Fit exactly** changes the last table to seven. Set any individual size directly, for example 6, 8 and 10 for 24 guests. Capacity is a maximum. The planner accepts 1–400 confirmed guests and up to 50 tables. Select **Create setup** and **Generate plan** to seat them. Give the numbered placeholders synthetic aliases under **Guests**. A new list replaces saved work after confirmation.
@@ -310,7 +312,7 @@ A clean checkout passed 70 backend, 8 infrastructure and 192 frontend tests with
 
 ## Credits
 
-OpenAI Codex assisted with implementation, tests, documentation, deployment and recording preparation. The demo uses synthetic guest data. The public application uses a browser parser for suggestions and CP-SAT for all seating decisions.
+OpenAI Codex assisted with implementation, tests, documentation, deployment and recording preparation. The demo uses synthetic guest data. The 2:26 recording combines a Playwright capture of the live planner with close-ups of the recorded screens. It uses [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) synthetic narration, Pillow for graphics and FFmpeg for editing. Solver waits are compressed and measurements are reported separately. The public application uses a browser parser for suggestions and CP-SAT for all seating decisions.
 
 - React, Vite, Tailwind CSS, Vitest and Pydantic use MIT licenses. TypeScript and [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/cp_solver) use Apache 2.0.
 - Lucide icons use ISC with MIT-licensed Feather portions. DM Sans and Fraunces are bundled through Fontsource under the SIL Open Font License 1.1.
