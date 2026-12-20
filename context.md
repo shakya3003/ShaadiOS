@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 20 December 2026 · Narrated demo verified locally · YouTube and submission pending**
+**Handoff · 20 December 2026 · Public repo and planner verified · YouTube and submission pending**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -96,7 +96,9 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Demo production · 20 December** — [Recorded comparison](docs/heater-repair.png) shows the two measured plans. The untracked local submission folder `.cache/submission/` contains `ShaadiOS.mp4` and captions `ShaadiOS.srt`. The 2:26 H.264/AAC recording with 25 caption cues decoded fully at 1920 × 1080. Inspected sampled frames. It uses the signed-out recording, close-ups and Kokoro narration. The CloudWatch summary shows only matching safe fields.
 
-**Limits and next task** — Verify the public repository and hosted application signed out. Upload the video to an authorized YouTube channel, check signed-out playback and submit with [the short write-up](SUBMISSION.md). Save the event confirmation. Registration and check-in are unverified. Live Bedrock remains optional.
+**Public handoff · 20 December** — Published [the project](https://github.com/shakya3003/ShaadiOS) with the original Git history. Signed-out Chrome confirmed HTTP 200 for the repository and [write-up](https://github.com/shakya3003/ShaadiOS/blob/main/SUBMISSION.md), decoded the comparison image, opened Custom setup and confirmed the [planner](https://main.dd6uwc3os1fif.amplifyapp.com) connected to the API. A visible local copy of `ShaadiOS.mp4` at the project root matches the encoded original. `ShaadiOS-submission.zip` contains that video, subtitles, a thumbnail, YouTube metadata and entry text. Both files stay local. All five archive members passed integrity and byte checks.
+
+**Limits and next task** — Upload the demo to an authorized YouTube channel, verify signed-out playback, confirm [Winter Hacks](https://www.wemakedevs.org/aws/winter) check-in and submit the project with its links and [short write-up](SUBMISSION.md). The public event page showed check-in controls. No submission or confirmation has been verified. Bedrock remains optional.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 

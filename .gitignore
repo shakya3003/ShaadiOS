@@ -32,4 +32,5 @@ dist/
 .idea/
 *.log
 *.zip
+/ShaadiOS.mp4
 *.local
