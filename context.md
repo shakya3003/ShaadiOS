@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 20 December 2026 · Flexible seating verified on Amplify · Rehearsal next**
+**Handoff · 20 December 2026 · Final checks passed · Submission write-up next**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -88,7 +88,11 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 
 **Verification** — 70 backend, 8 infrastructure and 192 frontend tests passed (270 total), plus type checking and the production build. Chrome verified changes on a 320 px touch viewport including table 50. [Amplify job 5](README.md#hosted-seating-checks) matched the production assets. Nine signed-out solves from 1 to 400 guests passed with zero violations, including mixed capacities, approval, repair, cancellation, reload, discard and reset. All nine request IDs matched safe application log fields. Local evidence is in the ignored `.cache/custom-setup/` folder.
 
-**Limits and next task** — Only real Bedrock classification remains unverified in optional P1. If Sydney access changes, verify a synthetic suggestion and explicit confirmation via the opt-in local path. Keep using the verified browser and manual paths for the demo. The next scheduled task is rehearsal, backup recording and feature freeze. Registration and check-in remain unverified. The planned work after this milestone is 1.5 hours on Day 3 and seven hours on Day 4.
+**Rehearsal · 20 December** — Froze the application at `4f18b66`. Recorded signed-out Chrome against Amplify job 5. The four-move heater repair kept 36 guests at their tables. The fresh solve moved 27, with 8/17 warmth preferences met in both. A separate 392-person plan accepted eight arrivals with zero moves. Closing T02 reported ten missing seats. Export still contained all 400 approved rows at version 2. The 94.4-second silent backup in `.cache/demo/backup.webm` decoded end to end. The timeline, captured screens and request timings are kept in the same ignored directory.
+
+**Release verification · 20 December** — A fresh local clone of the frozen application passed `make setup` using `npm_config_cache="$PWD/.cache/npm"` after a permission error in the default npm cache. `make check` passed 270 tests, type checking and build. npm reported zero production advisories. All ten assets rebuilt with the public API URL matched the Amplify 5 package byte for byte. The signed-out rehearsal exercised six live solver requests, including the expected shortage. All six matched the permitted log fields and warm Lambda reports. Checked Git integrity, 100 files, nine Git snapshots and production assets for credential and workstation patterns.
+
+**Limits and next task** — Next finish the README and write-up, prepare the narrated video and check the submission links. Live Bedrock access remains optional and unavailable. Registration and check-in remain unverified.
 
 Work one milestone at a time. Update this handoff with the latest passing checks and next task at each milestone. See the [setup guide](README.md) and [solo PRD v2](ShaadiOS_Solo_Hackathon_PRD%20%281%29.md).
 
