@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Accessibility, FileUp, Pencil, Plus, Search, Sun, Trash2 } from 'lucide-react'
-import { confirmed, openSeats, type Guest, type SeatingEvent } from '../domain'
+import { confirmed, guestMark, openSeats, type Guest, type SeatingEvent } from '../domain'
 import { guestHeader, parseGuests } from '../csv'
 import Modal from './Modal'
 
@@ -132,7 +132,7 @@ export default function Guests({ event, change }: Props) {
       <div className="people">
         <div className="person headings"><span>Guest</span><span>Group</span><span>Guest needs</span><span>RSVP</span><span>Actions</span></div>
         {visible.map(g => <div className="person" key={g.id}>
-          <div className="row"><span className="avatar">{g.display_name[0]}</span>
+          <div className="row"><span className="avatar">{guestMark(g)}</span>
             <div><strong>{g.display_name}</strong><p className="small">{g.id}</p></div></div>
           <span className="muted">{g.group_id || '—'}</span>
           <div className="needs">

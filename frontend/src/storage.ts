@@ -54,10 +54,14 @@ export function encode({ index, event, edited, approved }: Saved) {
   return !approved && !edited && index === 0 ? null : JSON.stringify({ index, event, edited, approved })
 }
 
+function validIndex(index: unknown): index is Workspace['index'] {
+  return index === 'custom' || (typeof index === 'number' && Number.isInteger(index) && !!samples[index])
+}
+
 export function restore(raw: string): Workspace | undefined {
   try {
     const { index, event, edited, approved } = JSON.parse(raw) as Saved
-    if (!Number.isInteger(index) || !samples[index] || typeof edited !== 'boolean' || !validEvent(event)) return
+    if (!validIndex(index) || typeof edited !== 'boolean' || !validEvent(event)) return
     if (approved !== undefined) {
       if (!validSnapshot(approved) || event.input_revision < approved.event.input_revision
           || (edited && event.input_revision === approved.event.input_revision)) return
@@ -80,7 +84,7 @@ export function openWorkspace() {
       const { index, approved } = JSON.parse(raw)
       if (validSnapshot(approved)) {
         const recovered: Workspace = {
-          index: Number.isInteger(index) && samples[index] ? index : 0,
+          index: validIndex(index) ? index : 0,
           event: structuredClone(approved.event), edited: false, approved,
         }
         return { workspace: recovered, raw, warning: 'The saved edits failed verification. Restored the last approved plan.' }

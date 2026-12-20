@@ -11,7 +11,7 @@ interface Props {
   reserved?: string[]
 }
 
-function TableForm({ event, change, table, close, reserved = [] }: Props & {table?: Table; close: () => void}) {
+export function TableForm({ event, change, table, close, reserved = [] }: Props & {table?: Table; close: () => void}) {
   const [issue, setIssue] = useState('')
   const [replace, setReplace] = useState(false)
   const limit = replace ? 50 : 50 - event.tables.length

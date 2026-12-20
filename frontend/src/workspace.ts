@@ -16,7 +16,7 @@ interface Ticket {
 }
 
 export interface Workspace {
-  index: number
+  index: number | 'custom'
   event: SeatingEvent
   edited: boolean
   approved?: Snapshot
@@ -28,6 +28,7 @@ export interface Workspace {
 
 export type Action =
   | { type: 'load'; index: number }
+  | { type: 'custom'; event: SeatingEvent }
   | { type: 'edit'; event: SeatingEvent }
   | { type: 'begin'; ticket: Ticket }
   | { type: 'solved'; ticket: Ticket; result: Result }
@@ -71,6 +72,9 @@ export function reduce(state: Workspace, action: Action): Workspace {
   switch (action.type) {
     case 'load':
       return initialWorkspace(action.index, revision)
+    case 'custom':
+      // A new guest list is a new event. Never reuse the previous plan's guest or table IDs as a repair base.
+      return { index: 'custom', edited: true, event: { ...action.event, input_revision: revision } }
     case 'edit':
       return { index, approved, edited: true, event: { ...action.event, input_revision: revision } }
     case 'begin':

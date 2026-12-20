@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, Armchair, Check, ChevronDown, ClipboardList, Flower2, LayoutGrid, LoaderCircle, Sparkles, UsersRound } from 'lucide-react'
+import { AlertCircle, Armchair, Check, ChevronDown, ClipboardList, Flower2, LayoutGrid, LoaderCircle, SlidersHorizontal, Sparkles, UsersRound } from 'lucide-react'
 import { optimize, type PlanError } from './api/client'
 import { ApiStatus } from './components/ApiStatus'
+import CustomSetup from './components/CustomSetup'
 import Guests from './components/Guests'
 import Modal from './components/Modal'
 import { Overview } from './components/Overview'
 import { RepairReview } from './components/RepairReview'
 import { Room } from './components/Room'
 import Rules from './components/Rules'
-import Venue from './components/Venue'
+import Venue, { TableForm } from './components/Venue'
 import UsherList from './components/UsherList'
 import { changes } from './changes'
 import { downloadCsv } from './csv'
@@ -22,12 +23,15 @@ export default function App() {
   const [selected, setSelected] = useState<string>()
   const [usher, setUsher] = useState(false)
   const [replacement, setReplacement] = useState<number>()
+  const [setupOpen, setSetupOpen] = useState(false)
+  const [tableOpen, setTableOpen] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const [resetNumber, setResetNumber] = useState(0)
   const [exportFailed, setExportFailed] = useState(false)
   const { state, dispatch, warning, reset } = useStoredWorkspace()
   const { index, event, approved, draft, fresh, edited, pending, error } = state
   const busy = !!pending
+  const protect = edited || !!draft || !!approved || busy
   const current = useRef<AbortController | null>(null)
   const requestNumber = useRef(0)
   useEffect(() => () => current.current?.abort(), [])
@@ -74,13 +78,16 @@ export default function App() {
   }
 
   const chart = approved?.event ?? event
+  const guestCount = confirmed(chart).length
+  const seatCount = openSeats(chart)
   const visible = approved ?? draft
   const diff = approved && draft && changes(
     { event: approved.event, assignments: approved.plan.assignments },
     { event, assignments: draft.plan.assignments },
   )
   const ready = confirmed(event).length > 0 && event.tables.length > 0
-  const warmTable = approved && event.tables.find(t => t.id === selected && t.zone === 'warm' && t.available)
+  const selectedTable = event.tables.find(t => t.id === selected)
+  const warmTable = approved && selectedTable?.zone === 'warm' && selectedTable.available && selectedTable
   const late = approved && !edited && withLateGuests(index, event)
   if (usher && approved?.plan.moved_guests.length) {
     return <UsherList approved={approved} close={() => setUsher(false)} />
@@ -97,12 +104,13 @@ export default function App() {
       <div className="grow" />
       <ApiStatus />
       <label className="sample">
-        <Flower2 />{samples[index].name}<ChevronDown />
+        <Flower2 />{index === 'custom' ? 'Custom wedding' : samples[index].name}<ChevronDown />
         <select aria-label="Load sample wedding" value={index} onChange={e => {
           const next = Number(e.target.value)
-          if (edited || draft || approved || busy) setReplacement(next)
+          if (protect) setReplacement(next)
           else load(next)
         }}>
+          {index === 'custom' && <option value="custom" disabled>Custom wedding</option>}
           {samples.map((s, i) => <option key={s.name} value={i}>{s.name} · {s.data.guests.length} guests</option>)}
         </select>
       </label>
@@ -123,12 +131,13 @@ export default function App() {
             <h1>Seating plan</h1>
             <div className="stats">
               {approved && <span className="phase positive"><Check />Approved v{approved.version}</span>}
-              <span><UsersRound />{confirmed(chart).length} guests</span>
-              <span><LayoutGrid />{chart.tables.length} tables</span>
-              <span><Armchair />{openSeats(chart)} seats</span>
+              <span><UsersRound />{guestCount} {guestCount === 1 ? 'guest' : 'guests'}</span>
+              <span><LayoutGrid />{chart.tables.length} {chart.tables.length === 1 ? 'table' : 'tables'}</span>
+              <span><Armchair />{seatCount} {seatCount === 1 ? 'seat' : 'seats'}</span>
             </div>
           </div>
           <div className="actions">
+            <button className="secondary" onClick={() => setSetupOpen(true)}><SlidersHorizontal />Custom setup</button>
             {late && <button className="primary" onClick={() => change(late)}>
               <UsersRound />Add {late.guests.length - event.guests.length} late RSVPs
             </button>}
@@ -166,12 +175,23 @@ export default function App() {
         <div className="planner">
           <Room key={index + '-' + resetNumber} event={chart} plan={visible?.plan} selected={selected} onSelect={setSelected} affected={diff?.affected} />
           <Overview event={chart} result={visible} version={approved?.version} selected={selected}
+            editTable={selectedTable ? () => setTableOpen(true) : undefined}
             onClose={() => setSelected(undefined)} failHeater={warmTable ? () => change({
               ...event, tables: event.tables.map(t => t.id === warmTable.id ? { ...t, zone: 'cold' } : t),
             }) : undefined} />
         </div>
       </>}
     </main>
+    {setupOpen && <CustomSetup event={event} protect={protect} change={change}
+      approved={approved?.event} close={() => setSetupOpen(false)}
+      editGuests={() => { setSetupOpen(false); setPage('Guests') }}
+      create={next => {
+        cancelRequest()
+        dispatch({ type:'custom', event:next })
+        setResetNumber(n => n + 1)
+      }} />}
+    {tableOpen && selectedTable && <TableForm event={event} table={selectedTable} change={change}
+      close={() => setTableOpen(false)} />}
     {replacement !== undefined && <Modal title="Load another sample?" close={() => setReplacement(undefined)}>
       <p>Loading {samples[replacement].name} will replace the current event, including any approved plan.</p>
       <div className="actions mt-5"><button className="secondary" onClick={() => setReplacement(undefined)}>Keep event</button>

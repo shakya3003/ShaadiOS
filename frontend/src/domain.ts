@@ -71,6 +71,14 @@ export type Result = { plan: Plan; elapsed: number }
 export const confirmed = (event: SeatingEvent) => event.guests.filter(g => g.status === 'confirmed')
 export const openSeats = (event: SeatingEvent) => event.tables.reduce((total, t) => total + (t.available ? t.capacity : 0), 0)
 
+// Numbered guests would otherwise all appear as "G" on the floor plan.
+export function guestMark(guest: Guest) {
+  const number = /^G(\d{3,})$/.exec(guest.id)?.[1]
+  return number && guest.display_name === 'Guest ' + number
+    ? number.replace(/^0+(?=\d)/, '')
+    : [...guest.display_name][0]
+}
+
 export function occupants(event: SeatingEvent, assignments: Plan['assignments']) {
   const groups = new Map<string, Guest[]>()
   for (const guest of confirmed(event)) {

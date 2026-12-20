@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Accessibility, Armchair, LayoutGrid, List, LockKeyhole, Search, Snowflake, Sun, Wind, X } from 'lucide-react'
-import { confirmed, occupants, type Plan, type SeatingEvent, type Table, type Zone } from '../domain'
+import { confirmed, guestMark, occupants, type Plan, type SeatingEvent, type Table, type Zone } from '../domain'
 
 const icons = { warm: Sun, neutral: Wind, cold: Snowflake }
 export function Climate({ zone }: { zone: Zone }) {
@@ -36,12 +36,13 @@ export function Room({ event, plan, selected, onSelect, affected }: Props) {
   function tableCard(table: Table) {
     const rows = seated.get(table.id) ?? []
     const count = table.capacity <= 12 ? table.capacity : 0
+    const capacity = table.capacity + (table.capacity === 1 ? ' seat' : ' seats')
     const used = rows.filter(g => g.requires_accessible).length
     const accessible = used + ' of ' + table.accessible_slots + ' accessible slots used'
     const match = plan && needle && rows.some(g => matches.has(g.id))
     const active = table.id === selected
     return <button key={table.id} type="button" ref={active ? activeTable : undefined}
-      aria-label={'Table ' + table.id + ' · ' + (table.available ? table.zone : 'closed') + ' · ' + rows.length + ' of ' + table.capacity + ' seats · ' + accessible}
+      aria-label={'Table ' + table.id + ' · ' + (table.available ? table.zone : 'closed') + ' · ' + rows.length + ' of ' + capacity + ' · ' + accessible}
       aria-pressed={active}
       data-affected={affected?.has(table.id) || undefined}
       className={['table-place', table.available ? table.zone : 'closed', active ? 'chosen' : '', match ? 'found' : '', needle && !match ? 'muted-seat' : ''].join(' ')}
@@ -49,15 +50,16 @@ export function Room({ event, plan, selected, onSelect, affected }: Props) {
       <span className={count ? 'round-table' : 'round-table summary-table'}>
         {Array.from({ length: count }, (_, i) => {
           const guest = rows[i]
+          const mark = guest ? guestMark(guest) : ''
           return <span key={i} className={'seat' + (guest ? ' taken' : '') + (needle && guest && matches.has(guest.id) ? ' hit' : '')}
-            aria-hidden style={{ '--angle': (i + .5) * 360 / count + 'deg' } as CSSProperties}>
-            <span>{guest && [...guest.display_name][0]}</span>
+            aria-hidden style={{ '--angle': (i + .5) * 360 / count + 'deg', '--chars': Math.max(1, mark.length) } as CSSProperties}>
+            <span>{mark}</span>
           </span>
         })}
         <span className="table-face">
           <span className="table-name" title={table.id}>{table.id}</span>
           <span className="seat-count">
-            {table.available ? <><Armchair size={14} />{plan ? rows.length + ' / ' + table.capacity : table.capacity + ' seats'}</>
+            {table.available ? <><Armchair size={14} />{plan ? rows.length + ' / ' + table.capacity : capacity}</>
               : <><LockKeyhole size={13} />Closed</>}
           </span>
         </span>
@@ -89,7 +91,7 @@ export function Room({ event, plan, selected, onSelect, affected }: Props) {
     </div>}
     {visibleList ? <div className="roster">
       {hits.map(g => <div className="roster-row" key={g.id}>
-        <span className="avatar">{g.display_name[0]}</span>
+        <span className="avatar">{guestMark(g)}</span>
         <span className="grow">{g.display_name}<small className="block muted">{g.id}</small></span>
         {g.requires_accessible && <Accessibility size={17} aria-label="Requires accessible seating" />}
         {g.prefers_warm && (plan && zones.get(plan.assignments[g.id]) !== 'warm'

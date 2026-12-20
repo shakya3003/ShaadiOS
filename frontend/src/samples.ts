@@ -29,7 +29,7 @@ export function sample(index: number, revision: number): SeatingEvent {
 }
 
 // Offer the demo edit only on the exact 392-person fixture. Never overwrite custom inputs.
-export function withLateGuests(index: number, event: SeatingEvent) {
-  if (samples[index].data !== early || JSON.stringify(event) !== JSON.stringify(sample(index, event.input_revision))) return
+export function withLateGuests(index: number | 'custom', event: SeatingEvent) {
+  if (index === 'custom' || samples[index].data !== early || JSON.stringify(event) !== JSON.stringify(sample(index, event.input_revision))) return
   return { ...event, guests: full.guests, rules: full.rules } as SeatingEvent
 }

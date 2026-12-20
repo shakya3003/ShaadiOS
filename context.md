@@ -1,6 +1,6 @@
 # ShaadiOS project context
 
-**Handoff · 19 December 2026 · English and Hinglish rule review verified on Amplify · Live Bedrock access blocked · Rehearsal next**
+**Handoff · 20 December 2026 · Flexible seating verified on Amplify · Rehearsal next**
 
 **Step 1 · Request validation and capacity checks** — The local HTTP server and Lambda handler share [request checks](backend/models.py) for guest, table and rule data. `POST /optimize` returns HTTP 422 with a zero-based field path for bad input. A proven shortage returns HTTP 200 with `INFEASIBLE`, the input revision and counts of missing seats and accessible slots.
 
@@ -83,6 +83,10 @@ The [result types](backend/models.py) distinguish verified assignments from `INF
 **Verification** — `make check` passed 70 backend, 8 infrastructure and 154 frontend tests (232 total), TypeScript and Vite. [Component tests](frontend/src/components/RuleSuggestions.test.tsx) and [approval tests](frontend/src/approval.test.tsx) checked stale replies, current guest status, duplicated rules and stored approvals. [Backend tests](backend/tests/test_bedrock_rules.py), the SDK’s offline response simulator and a Vite-to-loopback Chrome test covered denied and simulated successful model replies. The actual adapter’s live access check returned unavailable. Live inference remains unverified.
 
 **Hosted verification** — [Amplify job 4](README.md#hosted-rule-review) matched the packaged HTML, JavaScript and CSS. Signed-out Chrome confirmed three new rules, skipped two duplicates, approved and reloaded a valid 40-guest plan, previewed a two-move pair change and discarded it back to version 1. Both Sydney solves were optimal with zero violations. Both request IDs matched CloudWatch with only ID, status and duration in application logs. Verified the mobile review at 320, 375, 390 and 412 px. Previewing eight rules on the 400-guest sample made no solve request. Local screenshots and sanitized timings are in the ignored `.cache/rule-check/` directory.
+
+**Custom seating · 20 December** — [Setup](frontend/src/components/CustomSetup.tsx) and [layout calculations](frontend/src/layout.ts) let organizers start a numbered list or change attendance and individual table capacities. The app preserves existing IDs, closed tables, slots and rules, requires explicit cancellations and protects approved seating. [The chart](frontend/src/components/Room.tsx) displays numbered seats and opens the venue editor from table details. [Storage](frontend/src/storage.ts) distinguishes custom events from samples. No solver or AWS infrastructure changes.
+
+**Verification** — 70 backend, 8 infrastructure and 192 frontend tests passed (270 total), plus type checking and the production build. Chrome verified changes on a 320 px touch viewport including table 50. [Amplify job 5](README.md#hosted-seating-checks) matched the production assets. Nine signed-out solves from 1 to 400 guests passed with zero violations, including mixed capacities, approval, repair, cancellation, reload, discard and reset. All nine request IDs matched safe application log fields. Local evidence is in the ignored `.cache/custom-setup/` folder.
 
 **Limits and next task** — Only real Bedrock classification remains unverified in optional P1. If Sydney access changes, verify a synthetic suggestion and explicit confirmation via the opt-in local path. Keep using the verified browser and manual paths for the demo. The next scheduled task is rehearsal, backup recording and feature freeze. Registration and check-in remain unverified. The planned work after this milestone is 1.5 hours on Day 3 and seven hours on Day 4.
 

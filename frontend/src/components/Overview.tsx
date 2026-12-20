@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Accessibility, Armchair, CheckCircle2, Clock3, HeartHandshake, ShieldCheck, Sun, UsersRound, X } from 'lucide-react'
-import { confirmed, occupants, seconds, type Result, type SeatingEvent } from '../domain'
+import { Accessibility, Armchair, CheckCircle2, Clock3, HeartHandshake, Pencil, ShieldCheck, Sun, UsersRound, X } from 'lucide-react'
+import { confirmed, guestMark, occupants, seconds, type Result, type SeatingEvent } from '../domain'
 import { Climate } from './Room'
 
 interface Props {
@@ -8,11 +8,12 @@ interface Props {
   result?: Result
   version?: number
   selected?: string
+  editTable?: () => void
   failHeater?: () => void
   onClose: () => void
 }
 
-export function Overview({ event, result, version, selected, onClose, failHeater }: Props) {
+export function Overview({ event, result, version, selected, onClose, editTable, failHeater }: Props) {
   const guests = confirmed(event)
   const table = event.tables.find(t => t.id === selected)
   const plan = result?.plan
@@ -29,13 +30,14 @@ export function Overview({ event, result, version, selected, onClose, failHeater
     <div className="row spread"><h2>Table {table.id}</h2><button className="icon" aria-label="Close table details" onClick={onClose}><X /></button></div>
     <div className="row mt-4"><Climate zone={table.zone} />{table.available ? rows.length + ' of ' + table.capacity + ' seated' : 'Closed'}</div>
     <p className="row muted mt-2"><Accessibility />{rows.filter(g => g.requires_accessible).length} of {table.accessible_slots} accessible slots in use</p>
-    {failHeater && <div className="mt-4">
-      <button className="secondary" onClick={failHeater}>Heater failed</button>
-      <p className="small mt-2">Change {table.id} to cold and keep all seats open.</p>
+    {(editTable || failHeater) && <div className="actions justify-start mt-4">
+      {editTable && <button className="secondary" onClick={editTable}><Pencil />Edit table</button>}
+      {failHeater && <button className="secondary" onClick={failHeater}>Heater failed</button>}
     </div>}
+    {failHeater && <p className="small mt-2">Change {table.id} to cold and keep all seats open.</p>}
     <div className="mt-5 table-guests">
       {rows.map(g => <div className="roster-row" key={g.id}>
-        <span className="avatar">{[...g.display_name][0]}</span>
+        <span className="avatar">{guestMark(g)}</span>
         <span className="grow">{g.display_name}
           <small className="block muted">{g.id}{g.group_id && ' · ' + g.group_id}</small>
           {zoneRules.has(g.id) && <small className="block">{zoneRules.get(g.id) === 'warm' ? 'Requires warmth' : 'Requires ' + zoneRules.get(g.id) + ' zone'}</small>}

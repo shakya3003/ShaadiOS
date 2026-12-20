@@ -4,6 +4,12 @@ ShaadiOS helps an organizer seat guests at a winter wedding and review who needs
 
 [Open the synthetic wedding planner](https://main.dd6uwc3os1fif.amplifyapp.com) · [API health](https://a9wo68xts7.execute-api.ap-southeast-2.amazonaws.com/health). Choose a sample, generate a seating plan and select a table to see its occupants. The solver runs in Sydney. Use synthetic aliases only.
 
+## Custom seating
+
+Open **Seating plan → Custom setup**. Choose **New guest list**, set 23 guests and eight seats per table, and the planner suggests three tables with one spare seat. **Fit exactly** changes the last table to seven. Set any individual size directly, for example 6, 8 and 10 for 24 guests. Capacity is a maximum. The planner accepts 1–400 confirmed guests and up to 50 tables. Select **Create setup** and **Generate plan** to seat them. Give the numbered placeholders synthetic aliases under **Guests**. A new list replaces saved work after confirmation.
+
+**Current list** keeps names and rules. Increasing the count adds numbered guests. To reduce it, select the RSVPs to cancel. Their rules pause. Change one capacity on the chart with **Edit table**, or adjust several in setup. Closed tables stay closed and accessible slots must fit. Use **Venue** to remove tables. The chart and export keep the approved version until you preview and approve a repair.
+
 ## Try an approval
 
 1. Choose **Winter reception**, generate a seating plan and select **Approve plan**.
@@ -258,6 +264,10 @@ These are single browser observations. The [paired trials](#paired-trials) inclu
 On 19 December, Amplify job 4 served the verified [browser build](https://main.dd6uwc3os1fif.amplifyapp.com). Signed-out Chrome previewed English and Hinglish, rejected a conflict, then added three rules in one edit and skipped two duplicates. The initial plan seated 40 guests and satisfied all three new rules. After approval and reload, a new pair rule required two moves. Discard restored version 1. Both solves were optimal with zero hard violations.
 
 CloudWatch matched the initial request `Inuk7iwkSwMEJcA=` (85 ms) and the repair `InulEhxzSwMEK-A=` (11 ms). These are warm Lambda handler durations. The browser sent no model requests. A separate preview of eight rules on the 400-guest sample worked at 320 px and cancelled without contacting the solver.
+
+### Hosted seating checks
+
+On 20 December, Amplify job 5 served the verified [custom seating](#custom-seating) build. Signed-out Chrome ran nine requests from one guest to 400 guests at 50 tables. All returned optimal plans with zero hard violations. Changing 8, 8, 7 to 6, 8, 9 moved two of 23 guests. Adding two guests and two seats to a separate 24-person plan moved nobody. Cancelling one RSVP also moved nobody. All nine IDs matched the expected CloudWatch fields. The 400-person custom run took 1,872 ms in the warm handler. This synthetic list had no special rules.
 
 ## Credits
 
